@@ -54,7 +54,7 @@ input[type=range]{height:11px !important}
       <button class="chip" id="btnPers">😳 Mood: Shy</button>
       <button class="chip on" id="btnImmob">⚓ Max Lock: ON</button>
       <button class="chip" id="btnUndress">👖 Pants</button>
-
+      <button class="chip" id="btnOutfit">👖 Leggings</button>
       
       
       
@@ -78,7 +78,7 @@ input[type=range]{height:11px !important}
       <div class="u"><div class="lbl"><span>Poopy</span><span id="snPoopyOut">15%</span></div><input type="range" id="snPoopy" min="0" max="100" value="15"></div>
     </details>
     <button class="chip" id="btnFEng">🔊 Fart engine: Simulated</button>
-
+    <button class="chip" id="btnUnd">🩲 Underwear: White</button>
     <button class="chip" id="btnSaveFav">⭐ Save favorite</button>
     <button class="chip" id="btnLoadFav">📂 Load favorite</button>
     <button class="chip" id="btnShape">Shape: Log</button>
@@ -2027,6 +2027,8 @@ $('btnPose').onclick = () => { buttV += 0.5; poseI = (poseI + 1) % (hasToilet ? 
 $('btnToilet').onclick = () => { SFX.init(); hasToilet = !hasToilet; $('btnToilet').textContent = hasToilet ? '🚽 Toilet: ON' : '🚽 Toilet: OFF'; $('btnToilet').classList.toggle('on', hasToilet); const tIdx = POSES.length - 1; if (hasToilet) { poseI = tIdx; $('btnPose').textContent = POSES[tIdx].lbl; } else if (poseI === tIdx) { poseI = 0; $('btnPose').textContent = POSES[0].lbl; } sp.holdX = sp.holdY = 0; cutLog(); syncStatus(); };
 $('btnPers').onclick = () => { moodI = (moodI + 1) % MOODS.length; exprVar = Math.floor(Math.random() * 3); exprTimer = 2.2; $('btnPers').textContent = MOODS[moodI]; };
 $('btnImmob').onclick = () => { immob = !immob; $('btnImmob').textContent = immob ? '⚓ Max Lock: ON' : '⚓ Max Lock: OFF'; $('btnImmob').classList.toggle('on', immob); syncStatus(); };
+const _x4 = () => { SFX.init(); bare = !bare; $('btnUndress').textContent = bare ? '⬆️ Bottoms: OFF' : '⬇️ Bottoms: ON'; $('btnUndress').classList.toggle('on', bare); if (bare) { const p = orificePos(); dropBag(p.x, p.y); } else cutLog(); syncStatus(); };
+$('btnOutfit').onclick = () => { outI = (outI + 1) % OUTFITS.length; $('btnOutfit').textContent = OUTFITS[outI].lbl; };
 const AFTER = ['Off', 'Auto', 'Fan', 'Slap', 'Nose', 'Waft'];
 
 const CAMS = [{ n: 'Full', f: [-40, -110], z: 1, c: 0 }, { n: 'Butt', f: [-72, -58], z: 2, c: 1 }, { n: 'Belly', f: [10, -105], z: 1.9, c: 1 }, { n: 'Face', f: [14, -188], z: 2.6, c: 1 }, { n: 'Floor', f: [-70, -30], z: 1.7, c: 1 }];
@@ -2070,6 +2072,9 @@ function drawWall(w, h) {
 }
 $('btnSaveFav').onclick = () => { try { const o = {}; document.querySelectorAll('input[type=range]').forEach(e => { o[e.id] = e.value; }); localStorage.setItem('sbFav', JSON.stringify(o)); $('btnSaveFav').textContent = '⭐ Saved!'; setTimeout(() => { $('btnSaveFav').textContent = '⭐ Save favorite'; }, 1200); } catch (err) {} };
 $('btnLoadFav').onclick = () => { try { const o = JSON.parse(localStorage.getItem('sbFav') || 'null'); if (o) for (const k in o) { const el = $(k); if (el) { el.value = o[k]; el.dispatchEvent(new Event('input')); } } } catch (err) {} };
+const WEAR = ['Pants', 'Underwear', 'Pulled down', 'Bare'], UND = [{ n: 'White', c: '#f4f1ea' }, { n: 'Black', c: '#26262b' }, { n: 'Pink', c: '#f0a6c0' }, { n: 'Red', c: '#c0283c' }];
+$('btnUndress').onclick = () => { SFX.init(); wearMode = wearMode === 0 ? 3 : 0; const nb = wearMode >= 2; if (nb && !bare) { const p = orificePos(); dropBag(p.x, p.y); } else if (!nb) cutLog(); bare = nb; $('btnUndress').textContent = '👖 ' + WEAR[wearMode]; $('btnUndress').classList.toggle('on', bare); syncStatus(); };
+$('btnUnd').onclick = () => { undI = (undI + 1) % UND.length; $('btnUnd').textContent = '🩲 Underwear: ' + UND[undI].n; };
 $('btnFEng').onclick = () => { SFX.mode = SFX.mode === 2 ? 1 : 2; $('btnFEng').textContent = '🔊 Fart engine: ' + (SFX.mode === 2 ? 'Simulated' : 'Classic'); };
 const TEXS = ['Smooth', 'Ridged', 'Lumpy'], BITS = ['None', 'Some', 'Lots'], GLS = ['Matte', 'Sheen', 'Wet'];
 $('btnPCol').onclick = () => { pStyle.col = (pStyle.col + 1) % PCOLS.length; applyPal(); $('btnPCol').textContent = '💩 Color: ' + PCOLS[pStyle.col][0]; };
