@@ -54,7 +54,7 @@ input[type=range]{height:11px !important}
       <button class="chip" id="btnPers">😳 Mood: Shy</button>
       <button class="chip on" id="btnImmob">⚓ Max Lock: ON</button>
       <button class="chip" id="btnUndress">👖 Pants</button>
-      <button class="chip" id="btnOutfit">👖 Leggings</button>
+
       
       
       
@@ -78,7 +78,7 @@ input[type=range]{height:11px !important}
       <div class="u"><div class="lbl"><span>Poopy</span><span id="snPoopyOut">15%</span></div><input type="range" id="snPoopy" min="0" max="100" value="15"></div>
     </details>
     <button class="chip" id="btnFEng">🔊 Fart engine: Simulated</button>
-    <button class="chip" id="btnUnd">🩲 Underwear: White</button>
+
     <button class="chip" id="btnSaveFav">⭐ Save favorite</button>
     <button class="chip" id="btnLoadFav">📂 Load favorite</button>
     <button class="chip" id="btnShape">Shape: Log</button>
@@ -158,35 +158,13 @@ const SFX = {
       else { n.type = t; n.frequency.value = a; if (q) n.Q.value = q; }
       return n;
     };
-    // Enhanced compressor for more realistic sound
     this.comp = c.createDynamicsCompressor();
-    this.comp.threshold.value = -20; this.comp.knee.value = 20; this.comp.ratio.value = 6; this.comp.attack.value = 0.002; this.comp.release.value = 0.15;
-    this.out = c.createGain(); this.out.gain.value = 0.88; this.comp.connect(this.out); this.out.connect(c.destination);
+    this.comp.threshold.value = -14; this.comp.knee.value = 16; this.comp.ratio.value = 5.5; this.comp.attack.value = 0.003; this.comp.release.value = 0.13;
+    this.out = c.createGain(); this.out.gain.value = 0.84; this.comp.connect(this.out); this.out.connect(c.destination);
     this.master = mk('gain', 0, 0, 0); this.master.connect(this.comp);
-    
-    // Add subtle reverb effect
-    this.reverb = c.createConvolver();
-    try {
-      const revBuf = c.createBuffer(2, c.sampleRate * 2, c.sampleRate);
-      const revL = revBuf.getChannelData(0), revR = revBuf.getChannelData(1);
-      for (let i = 0; i < revL.length; i++) {
-        const n = Math.random() * 2 - 1;
-        revL[i] = n * Math.exp(-i / (c.sampleRate * 1.5));
-        revR[i] = n * Math.exp(-i / (c.sampleRate * 1.8)) * 0.8;
-      }
-      this.reverb.buffer = revBuf;
-      this.reverbGain = mk('gain', 0, 0, 0.15);
-      this.out.connect(this.reverb); this.reverb.connect(this.reverbGain); this.reverbGain.connect(c.destination);
-    } catch(e) {} // Fallback if convolver not available
 
-    // Enhanced periodic wave with richer harmonics for more realistic fart sounds
     const real = new Float32Array(20), imag = new Float32Array(20);
-    for (let i = 1; i < 20; i++) {
-      // More complex harmonic structure
-      const harmonicBoost = i === 2 ? 1.2 : i === 3 ? 1.1 : i === 4 ? 0.95 : 1;
-      imag[i] = (1 / Math.pow(i, 0.95)) * (i % 2 ? 1 : 0.82) * harmonicBoost;
-      real[i] = (0.42 / i) * Math.sin(i * 0.72) * harmonicBoost;
-    }
+    for (let i = 1; i < 20; i++) { imag[i] = (1 / Math.pow(i, 1.02)) * (i % 2 ? 1 : 0.78); real[i] = (0.38 / i) * Math.sin(i * 0.65); }
     this.osc1 = c.createOscillator(); this.osc1.setPeriodicWave(c.createPeriodicWave(real, imag));
     this.osc2 = mk('osc', 'sawtooth'); this.subOsc = mk('osc', 'sine');
     const oscMix = mk('gain', 0, 0, 0.72), osc2G = mk('gain', 0, 0, 0.36), subG = mk('gain', 0, 0, 0.65);
@@ -198,7 +176,6 @@ const SFX = {
     const f1G = mk('gain', 0, 0, 0.9), f2G = mk('gain', 0, 0, 0.6);
     this.bodyLP = mk('lowpass', 1400, 0.85);
 
-    // Enhanced noise with more realistic spectral content
     const len = c.sampleRate * 3, buf = c.createBuffer(1, len, c.sampleRate), data = buf.getChannelData(0);
     let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
     for (let i = 0; i < len; i++) {
@@ -206,9 +183,7 @@ const SFX = {
       b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.96900 * b2 + w * 0.1538520;
       b3 = 0.86650 * b3 + w * 0.3104856; b4 = 0.55000 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.0168980;
       const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.055; b6 = w * 0.115926;
-      // Add more harmonic content for richer sounds
-      const harmonic = Math.sin(i * 0.031) * 0.15 + Math.sin(i * 0.079) * 0.1 + Math.sin(i * 0.15) * 0.08;
-      data[i] = clamp((pink + harmonic) * (Math.sin(i * 0.031) * Math.cos(i * 0.079) > 0.22 ? 2.0 : 0.42), -1, 1);
+      data[i] = clamp(pink * (Math.sin(i * 0.031) * Math.cos(i * 0.079) > 0.22 ? 2.0 : 0.42), -1, 1);
     }
     const mkN = () => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; return s; };
     this.airNoise = mkN(); this.airFilt = mk('bandpass', 950, 1.4); this.airGain = mk('gain', 0, 0, 0);
@@ -224,13 +199,8 @@ const SFX = {
     oscMix.connect(this.f1); oscMix.connect(this.f2); this.oscMix = oscMix;
     this.f1.connect(f1G); this.f2.connect(f2G); f1G.connect(this.bodyLP); f2G.connect(this.bodyLP);
     this.bodyLP.connect(this.master);
-    // Enhanced wave shaper with more musical distortion
     const shaper = c.createWaveShaper(), curve = new Float32Array(512);
-    for (let i = 0; i < 512; i++) {
-      const x = i / 256 - 1;
-      // Soft clipping with cubic shaping for warmer distortion
-      curve[i] = Math.sign(x) * (1 - Math.exp(-Math.abs(x) * 3.8)) * 1.1;
-    }
+    for (let i = 0; i < 512; i++) curve[i] = Math.tanh((i / 256 - 1) * 4.5);
     shaper.curve = curve;
     this.gOsc1 = mk('osc', 'sawtooth', 38); this.gOsc2 = mk('osc', 'square', 19); this.gLfo = mk('osc', 'sine', 6);
     const gLfoD = mk('gain', 0, 0, 14); this.gLfo.connect(gLfoD); gLfoD.connect(this.gOsc1.frequency);
@@ -301,42 +271,15 @@ const SFX = {
             if (PP.a < 0.001 && PP.ev.length === 0) { o[i] = 0; continue; }
             PP.t += 1 / sr; const nz = Math.random() * 2 - 1;
             PP.lpz += (nz - PP.lpz) * (0.012 + 0.006 * (1 - PP.size));
-            // Enhanced poop sound with more realistic viscosity effects
             let s = PP.lpz * PP.a * (1.4 + 1.2 * PP.size) * (0.6 + 0.4 * Math.sin(PP.t * TP * (2 + 6 * (1 - PP.size) + PP.sq * 18)));
             const rate = 3 + PP.a * 16 * (1 - PP.size * 0.5) + PP.sq * 26;
-            if (Math.random() < PP.a * rate / sr) {
-              // More realistic frequency ranges based on consistency
-              const baseFreq = PP.hard > 0.5 ? 120 + Math.random() * 140 : 
-                             PP.hard > 0.25 ? 80 + Math.random() * 180 : 50 + Math.random() * 200;
-              PP.ev.push({ 
-                f: baseFreq * (1 - 0.45 * PP.size) * (1 + PP.pb * 0.5) * (0.9 + Math.random() * 0.2),
-                p: 0, d: 0, 
-                len: (0.03 + Math.random() * 0.08) * (1 + PP.size * 1.2),
-                a: (0.2 + Math.random() * 0.5) * (0.6 + 0.6 * PP.a)
-              });
-            }
-            for (let k = PP.ev.length - 1; k >= 0; k--) {
-              const e = PP.ev[k]; e.d += 1 / sr; 
-              if (e.d > e.len * 3) { PP.ev.splice(k, 1); continue; }
-              e.f *= 0.9997; e.p += e.f / sr * TP; 
-              const env = Math.exp(-e.d / (e.len * 0.45));
-              // Add harmonic content for richer sound
-              s += (Math.sin(e.p) * 0.8 + Math.sin(e.p * 2) * 0.2 + nz * 0.35 * PP.wet) * e.a * env;
-            }
+            if (Math.random() < PP.a * rate / sr) PP.ev.push({ f: (PP.hard > 0.5 ? 150 + Math.random() * 120 : 70 + Math.random() * 220) * (1 - 0.45 * PP.size) * (1 + PP.pb * 0.5), p: 0, d: 0, len: (0.03 + Math.random() * 0.06) * (1 + PP.size), a: (0.2 + Math.random() * 0.45) * (0.6 + 0.6 * PP.a) });
+            for (let k = PP.ev.length - 1; k >= 0; k--) { const e = PP.ev[k]; e.d += 1 / sr; if (e.d > e.len * 3) { PP.ev.splice(k, 1); continue; } e.f *= 0.9997; e.p += e.f / sr * TP; const env = Math.exp(-e.d / (e.len * 0.45)); s += (Math.sin(e.p) * 0.8 + nz * 0.35 * PP.wet) * e.a * env; }
             if (PP.hard > 0.2) s += Math.sin(PP.t * TP * (210 + 90 * Math.sin(PP.t * 3.1))) * 0.07 * PP.hard * PP.a * (0.5 + 0.5 * Math.sin(PP.t * TP * 3.7));
-            // Add subtle gurgle effect
-            if (PP.wet > 0.3) s += Math.sin(PP.t * TP * 40) * 0.05 * PP.wet * PP.a * Math.sin(PP.t * TP * 2);
             o[i] = Math.max(-1, Math.min(1, s));
           }
         };
-        // Enhanced poop filter with dynamic frequency based on wetness
-        this.pLP = mk('lowpass', 800, 0.75); 
-        this.pLP2 = mk('lowpass', 1200, 0.9);
-        const pOutG = mk('gain', 0, 0, 0.6); 
-        this.poopSP.connect(this.pLP); 
-        this.pLP.connect(this.pLP2); 
-        this.pLP2.connect(pOutG); 
-        pOutG.connect(this.comp);
+        this.pLP = mk('lowpass', 900, 0.8); const pOutG = mk('gain', 0, 0, 0.55); this.poopSP.connect(this.pLP); this.pLP.connect(pOutG); pOutG.connect(this.comp);
       }
     } catch (err) { this.fp = null; this.pp = null; }
     [this.osc1, this.osc2, this.subOsc, this.flutterLfo, this.airNoise, this.wetNoise, this.wetMod].forEach(n => n.start());
@@ -763,27 +706,8 @@ function releaseTopV2(k) {
   stinkHaze = Math.min(1, stinkHaze + 0.03 * heft); spawnFume(bagPos.tx, bagPos.ty, 0.9);
 }
 function patBag() {
-  // Enhanced tactile feedback for bag patting
-  const patStrength = 0.8 + Math.random() * 0.4;
-  sp.bagJig = Math.min(1, patStrength); 
-  sp.patT = 0.8 * patStrength; 
-  gurgleT = Math.min(1, 0.6 * patStrength); 
-  shake = Math.max(shake, 2.5 * patStrength); 
-  squeezing = true; 
-  sqT = 0.25 * patStrength;
-  
-  // Enhanced audio feedback with more variation
-  SFX.splash(0.6 * patStrength, false, true); 
-  SFX.blip(95, 40, 0.2 * patStrength, 0.25 * patStrength); 
-  
-  // Add subtle variation to the release
-  releaseTop(1 * patStrength); 
-  wetSoak = Math.min(1, wetSoak + 0.01 * patStrength);
-  
-  // Add visual feedback
-  for (let i = 0; i < 3; i++) {
-    ripples.push({ x: bagPos.x + (Math.random() - 0.5) * bagPos.r * 0.5, y: bagPos.y, r: 4, a: 0.4 });
-  }
+  sp.bagJig = 1; sp.patT = 0.8; gurgleT = 0.6; shake = Math.max(shake, 2.5); squeezing = true; sqT = 0.25;
+  SFX.splash(0.6, false, true); SFX.blip(95, 40, 0.18, 0.2); releaseTop(1); wetSoak = Math.min(1, wetSoak + 0.01);
 }
 function patBagOld() {
   sp.bagJig = 1; sp.patT = 0.8; gurgleT = 0.6; shake = Math.max(shake, 2.5);
@@ -931,14 +855,14 @@ function ik(ax, ay, tx, ty, L1, L2, bend = -1) {
 function getRig() { const r = getRigBase(), s = isOnToilet() ? 0 : swayX; return { ...r, hx: r.hx + s }; }
 function getRigBase() {
   const sz = +sizeS.value / 100, b = sp.bend, pObj = POSES[poseI], onToilet = pObj.mode === 'toilet', isQuad = pObj.mode === 'quad', lockDamp = isImmobilized() ? 0.35 : 1.0;
-  const sitRatio = Math.min(1, sp.lift / 85), hipR = 62 + Math.pow(sz, 0.7) * 18;
-  const weightSink = (bare || sp.lift > 1 || onToilet || isQuad) ? 0 : Math.min(2.2, sagVisual) * 6.5 + Math.pow(sz, 0.7) * 4;
-  const hx = clamp(onToilet ? (-74 + sp.gx * 0.5 + sp.holdX * 0.25 - b * 2 * lockDamp) : (cur.hipX + sp.gx + sp.holdX - sitRatio * 10 - Math.pow(sz, 0.7) * 5 - b * (isQuad ? 4 : 12) * (1 - sitRatio * 0.5) * lockDamp), -92, 12);
+  const sitRatio = Math.min(1, sp.lift / 85), hipR = 62 + sz * 24;
+  const weightSink = (bare || sp.lift > 1 || onToilet || isQuad) ? 0 : Math.min(2.2, sagVisual) * 6.5 + sz * 5;
+  const hx = clamp(onToilet ? (-74 + sp.gx * 0.5 + sp.holdX * 0.25 - b * 2 * lockDamp) : (cur.hipX + sp.gx + sp.holdX - sitRatio * 10 - sz * 6 - b * (isQuad ? 4 : 12) * (1 - sitRatio * 0.5) * lockDamp), -92, 12);
   const hy = clamp(onToilet ? (-83 - hipR * 0.52 + sp.gy * 0.4 + Math.min(8, sp.holdY * 0.25) + b * 2 * lockDamp) : (cur.hipY + sp.gy + sp.holdY + weightSink + b * (isQuad ? 4 : 14) * (1 - sitRatio * 0.6) * lockDamp - sp.lift), -155, -64);
-  const thighL = 68 + Math.pow(sz, 0.7) * 5.6, shinL = 66 + Math.pow(sz, 0.7) * 4;
+  const thighL = 68 + sz * 7, shinL = 66 + sz * 5;
 
   if (onToilet) {
-    const kx = hx + 62 + Math.pow(sz, 0.7) * 4, ky = -105 - Math.pow(sz, 0.7) * 3.2;
+    const kx = hx + 62 + sz * 5, ky = -105 - sz * 4;
     return { hx, hy, sitRatio, isQuad: false, fl: { jx: kx, jy: ky, ex: kx + 6, ey: -12 }, bl: { jx: kx - 10, jy: ky - 3, ex: kx - 6, ey: -14 } };
   }
   if (isQuad) return { hx, hy, sitRatio: 0, isQuad: true, fl: { jx: hx + 6, jy: -12, ex: hx - 40, ey: -10 }, bl: { jx: hx - 4, jy: -14, ex: hx - 50, ey: -12 } };
@@ -949,7 +873,7 @@ function getRigBase() {
 
 function orificePos() {
   if (isOnToilet() && hasToilet) return { x: anchorX - 78 * scale, y: floorY - 78 * scale };
-  const r = getRig(), hipR = 62 + Math.pow(+sizeS.value / 100, 0.7) * 18, rot = pelvBase() + sp.bend * 0.14 + pelvOff, ox = oriLocal(hipR)[0], oy = oriLocal(hipR)[1];
+  const r = getRig(), hipR = 62 + (+sizeS.value / 100) * 24, rot = pelvBase() + sp.bend * 0.14 + pelvOff, ox = oriLocal(hipR)[0], oy = oriLocal(hipR)[1];
   return { x: anchorX + (r.hx + ox * Math.cos(rot) - oy * Math.sin(rot)) * scale, y: Math.min(floorY - 8, floorY + (r.hy + ox * Math.sin(rot) + oy * Math.cos(rot)) * scale) };
 }
 
@@ -969,19 +893,7 @@ vp.addEventListener('pointerdown', e => {
   if (hasToilet && Math.hypot(e.clientX - (anchorX - 126 * scale), e.clientY - (floorY - 142 * scale)) < 42 * scale) { triggerFlush(); return; }
   if (bare) { const op = orificePos(); if (Math.hypot(e.clientX - op.x, e.clientY - op.y) < 38 * scale) { orifDrag = true; return; } }
   if (!bare && bagPos && Math.hypot(e.clientX - bagPos.x, e.clientY - bagPos.y) < bagPos.r) { patBag(); return; }
-  { const rg = getRig(), hrr = 62 + Math.pow(+sizeS.value / 100, 0.7) * 18; if (Math.hypot(e.clientX - (anchorX + rg.hx * scale), e.clientY - (floorY + rg.hy * scale)) < hrr * scale * 1.05 && e.clientX < anchorX + rg.hx * scale) { 
-    // Enhanced tactile feedback with more realistic jiggle
-    const impactStrength = 0.8 + Math.random() * 0.4;
-    sp.gvy += 5 * impactStrength; 
-    sp.gvx -= 3 * impactStrength; 
-    sp.bagJig = Math.min(1, 0.9 * impactStrength); 
-    buttV += 1.2 * impactStrength; 
-    // Add body jiggle effect
-    shake = Math.max(shake, 0.5 * impactStrength);
-    SFX.blip(110, 60, 0.1 * impactStrength, 0.12 * impactStrength); 
-    // Add ripple effect at impact point
-    ripples.push({ x: e.clientX, y: e.clientY, r: 8, a: 0.6 });
-  } }
+  { const rg = getRig(), hrr = 62 + (+sizeS.value / 100) * 24; if (Math.hypot(e.clientX - (anchorX + rg.hx * scale), e.clientY - (floorY + rg.hy * scale)) < hrr * scale * 1.05 && e.clientX < anchorX + rg.hx * scale) { sp.gvy += 5; sp.gvx -= 3; sp.bagJig = 0.9; buttV += 1.2; SFX.blip(110, 60, 0.08, 0.08); } }
   const r = getRig(), dx = e.clientX - (anchorX + r.hx * scale), damp = isImmobilized() ? 0.18 : 0.75;
   if (dx > 0) {
     sp.bv += 10 * damp; gurgleT = 1; SFX.gurgle();
@@ -992,15 +904,8 @@ vp.addEventListener('pointermove', e => {
   if (!drag) return; e = { clientX: (e.clientX - camTx) / camS, clientY: (e.clientY - camTy) / camS };
   if (orifDrag) { const oc = orificePos(); cheekTSp = clamp(Math.abs(e.clientY - oc.y) / (46 * scale), 0, 1); cheekTSq = clamp(Math.abs(e.clientX - oc.x) / (46 * scale), 0, 1); lx = e.clientX; ly = e.clientY; return; } if (false) { const dxm = e.clientX - lx, dym = e.clientY - ly; if (Math.abs(dym) >= Math.abs(dxm)) { poopS.value = clamp(+poopS.value - dym * 0.45, 0, 100); poopS.dispatchEvent(new Event('input')); } else { gasS.value = clamp(+gasS.value + dxm * 0.45, 0, 100); gasS.dispatchEvent(new Event('input')); } lx = e.clientX; ly = e.clientY; return; }
   const damp = isImmobilized() ? 0.12 : 0.65;
-  const dragSpeed = Math.hypot(e.clientX - lx, e.clientY - ly) / scale;
   sp.holdX = clamp(sp.holdX + (e.clientX - lx) / scale * 0.5 * damp, -32, 28);
   sp.holdY = clamp(sp.holdY + (e.clientY - ly) / scale * 0.8 * damp, 0, 44);
-  // Add tactile feedback based on drag speed
-  if (dragSpeed > 0.5) {
-    sp.bagJig = Math.min(1, sp.bagJig + dragSpeed * 0.02);
-    // Add subtle audio feedback for dragging
-    if (Math.random() < dragSpeed * 0.05) SFX.blip(80 + dragSpeed * 40, 30, 0.03, 0.05);
-  }
   lx = e.clientX; ly = e.clientY;
 });
 window.addEventListener('pointerup', () => { drag = false; squeezing = false; orifDrag = false; cheekTSp = 0; cheekTSq = 0; });
@@ -1550,91 +1455,56 @@ function drawFaceBase(moodI, v, discomfort, strain, t) {
 
 function drawCharacter(t, gas, poop, wet, shart, bloat) {
   ctx.save(); ctx.translate(anchorX, floorY); ctx.scale(scale, scale);
-  const out = OUTFITS[outI], szRaw = +sizeS.value / 100, sz = growMode ? 0.2 : Math.pow(szRaw, 0.65) * 1.1, strain = Math.min(1, gas * 0.65 + poop * 0.95), rig = getRig();
+  const out = OUTFITS[outI], szRaw = +sizeS.value / 100, sz = growMode ? 0.2 : szRaw, strain = Math.min(1, gas * 0.65 + poop * 0.95), rig = getRig();
   const em = bare ? 0 : Math.min(getMaxMass(), sagVisual);
   const discomfort = Math.min(1, sz * 0.85 + (em / getMaxMass()) * 0.78 + bloat * 0.28 + wetSoak * 0.28 + peekAmount * 0.3);
   const moodPitch = moodI === 2 ? (-0.12 - discomfort * 0.05) : moodI === 0 ? (0.06 + discomfort * 0.14) : (0.04 + strain * 0.1);
   const onToilet = isOnToilet(), isQuad = rig.isQuad;
   const spA = cur.sp + sp.bend * (poseI === 3 ? 0.16 : isQuad ? 0.08 : 0.22) + strain * 0.05 - rig.sitRatio * 0.08 + moodPitch * (isQuad ? 0.15 : 0.35) + crumbleV * 0.3 + Math.sin(t * 9) * crumbleV * 0.035 + Math.sin(t * 0.8 + 1) * 0.02 + (moodI === 2 ? -0.05 : moodI === 0 ? 0.07 : moodI === 1 ? -0.025 : 0);
-  const hx = rig.hx, hy = rig.hy + strain * (onToilet ? 0.8 : 2.5), torsoLen = 96 + Math.pow(sz, 0.7) * 5 + Math.sin(t * (1.6 + strain * 3)) * (1.6 + strain);
+  const hx = rig.hx, hy = rig.hy + strain * (onToilet ? 0.8 : 2.5), torsoLen = 96 + sz * 6 + Math.sin(t * (1.6 + strain * 3)) * (1.6 + strain);
   const sx = hx + Math.sin(spA) * torsoLen, sy = hy - Math.cos(spA) * torsoLen;
 
-  const handReachX = isQuad ? sx + 8 : (onToilet || rig.sitRatio > 0.5) ? rig.fl.jx - 14 : hx + 16 + Math.pow(sz, 0.7) * 12 + sp.bend * 16;
-  const handReachY = isQuad ? -8 : (onToilet || rig.sitRatio > 0.5) ? rig.fl.jy - 10 : hy - 6 - Math.pow(sz, 0.7) * 4 + sp.bend * 18;
+  const handReachX = isQuad ? sx + 8 : (onToilet || rig.sitRatio > 0.5) ? rig.fl.jx - 14 : hx + 16 + sz * 15 + sp.bend * 16;
+  const handReachY = isQuad ? -8 : (onToilet || rig.sitRatio > 0.5) ? rig.fl.jy - 10 : hy - 6 - sz * 5 + sp.bend * 18;
   const armBend = isQuad ? 1 : -1;
-  const apz = null && ({ hx, hy, spA, sz, hipR: 62 + Math.pow(sz, 0.7) * 18, rot: cur.pelv + sp.bend * 0.14 + pelvOff, rig, bf: 8 + Math.pow(sz, 0.7) * 25.6, pg: pgS, gas, torso: 96 + Math.pow(sz, 0.7) * 5, rk: reactT > 0 ? reactKind : null, rt: reactEl });
+  const apz = null && ({ hx, hy, spA, sz, hipR: 62 + sz * 24, rot: cur.pelv + sp.bend * 0.14 + pelvOff, rig, bf: 8 + sz * 32, pg: pgS, gas, torso: 96 + sz * 6, rk: reactT > 0 ? reactKind : null, rt: reactEl });
   const tF = apz ? apz.f : [handReachX, handReachY], tB = apz && apz.b ? apz.b : [handReachX + (isQuad ? 10 : -6), handReachY - 2];
   if (!armF) { armF = tF.slice(); armB = tB.slice(); }
   armF[0] += (tF[0] - armF[0]) * 0.14; armF[1] += (tF[1] - armF[1]) * 0.14; armB[0] += (tB[0] - armB[0]) * 0.14; armB[1] += (tB[1] - armB[1]) * 0.14;
   fistV += ((apz ? apz.fist : 0) - fistV) * 0.12;
   const aBend = apz ? apz.bend : armBend;
-  const fa = ik(sx, sy, handReachX, handReachY, 44 + Math.pow(sz, 0.7) * 4, 42 + Math.pow(sz, 0.7) * 3.2, armBend);
-  const ba = ik(sx + 5, sy + 2, handReachX + (isQuad ? 10 : -6), handReachY - 2, 44 + Math.pow(sz, 0.7) * 4, 42 + Math.pow(sz, 0.7) * 3.2, armBend);
+  const fa = ik(sx, sy, handReachX, handReachY, 44 + sz * 5, 42 + sz * 4, armBend);
+  const ba = ik(sx + 5, sy + 2, handReachX + (isQuad ? 10 : -6), handReachY - 2, 44 + sz * 5, 42 + sz * 4, armBend);
 
-  const hipR = 62 + Math.pow(szRaw, 0.7) * 18, kneeR = 46 + Math.pow(sz, 0.7) * 12, calfR = 20 + Math.pow(sz, 0.7) * 4.5, qk = Math.sin(t * 38) * (gas * 0.035 + poop * 0.025) * (1 + undV()) * (0.6 + 1.4 * jigV()) + buttX, hs = Math.sin(t * 1.3) * 2.5 + sp.gx * 0.3;
+  const hipR = 62 + szRaw * 24, kneeR = 46 + sz * 15, calfR = 20 + sz * 5.5, qk = Math.sin(t * 38) * (gas * 0.035 + poop * 0.025) * (1 + undV()) * (0.6 + 1.4 * jigV()) + buttX, hs = Math.sin(t * 1.3) * 2.5 + sp.gx * 0.3;
   drawLimb(hx + 7, hy - 3, hipR * 0.91, rig.bl.jx, rig.bl.jy, kneeR * 0.92, rig.bl.ex, rig.bl.ey, calfR * 0.95, wearMode >= 1 ? '#d99b76' : out.b2, wearMode === 0 && out.latex);
-  drawLimb(sx + 5, sy + 2, 9 + Math.pow(sz, 0.7) * 3, ba.jx, ba.jy, 7 + Math.pow(sz, 0.7) * 2.4, ba.ex, ba.ey, 5 + Math.pow(sz, 0.7) * 1.3, '#d99b76');
+  drawLimb(sx + 5, sy + 2, 9 + sz * 3.8, ba.jx, ba.jy, 7 + sz * 3.0, ba.ex, ba.ey, 5 + sz * 1.6, '#d99b76');
 
   ctx.save(); ctx.translate(hx, hy); ctx.rotate(spA);
-  const upperBack = -13 - Math.pow(sz, 0.7) * 4, chestW = 13 + Math.pow(sz, 0.7) * 5.5, bustOut = 36 + Math.pow(sz, 0.7) * 12, underBustX = 20 + Math.pow(sz, 0.7) * 7.5;
+  const upperBack = -13 - sz * 5, chestW = 13 + sz * 6.5, bustOut = 36 + sz * 15, underBustX = 20 + sz * 9;
   const peristalsis = (false && (gurgleT > 0.05 || strain > 0.15)) ? Math.sin(t * 7.5) * (3.5 + bloat * 4.5) : 0;
   const bv = 0.06, bellyFwd = 2 + sp.bb * 0.3, bellyDrop = 0;
 
-  // More realistic skin tone with subtle variation
-  ctx.fillStyle = '#f5cba7'; ctx.beginPath();
+  ctx.fillStyle = '#eab08b'; ctx.beginPath();
   ctx.moveTo(-hipR * 0.76, 16);
-  ctx.bezierCurveTo(-14 - Math.pow(sz, 0.7) * 4.8, -24, upperBack - 1, -58, -9 - Math.pow(sz, 0.7) * 2.4, -torsoLen - 6);
+  ctx.bezierCurveTo(-14 - sz * 6, -24, upperBack - 1, -58, -9 - sz * 3, -torsoLen - 6);
   ctx.lineTo(chestW, -torsoLen - 6);
-  // Enhanced bust curve for more realistic female anatomy
-  ctx.bezierCurveTo(30 + Math.pow(sz, 0.7) * 8, -torsoLen + 6, bustOut, -torsoLen + 26, underBustX, -torsoLen + 40);
-  // More natural waist-to-hip transition
+  ctx.bezierCurveTo(30 + sz * 10, -torsoLen + 6, bustOut, -torsoLen + 26, underBustX, -torsoLen + 40);
   ctx.bezierCurveTo(14 + bellyFwd * 0.4, -46, 16 + bellyFwd * 0.5, -28, 20 + bellyFwd * 0.6, -8);
-  ctx.bezierCurveTo(24 + bellyFwd * 0.6, 8, 14, 24, 2, 25 + Math.pow(sz, 0.7) * 4.8); ctx.lineTo(-6, 24 + Math.pow(sz, 0.7) * 4.8);
+  ctx.bezierCurveTo(24 + bellyFwd * 0.6, 8, 14, 24, 2, 25 + sz * 6); ctx.lineTo(-6, 24 + sz * 6);
   ctx.closePath(); ctx.fill();
 
   {
-    ctx.save(); ctx.clip(); 
-    // Enhanced shading with more realistic skin tones
-    const tg = ctx.createLinearGradient(-20, 0, 40, 0); 
-    tg.addColorStop(0, 'rgba(120,60,40,0.15)'); 
-    tg.addColorStop(0.35, 'rgba(100,50,30,0.08)'); 
-    tg.addColorStop(0.45, 'rgba(240,180,150,0)'); 
-    tg.addColorStop(0.85, `rgba(255,255,255,${sheenK * 1.2})`); 
-    tg.addColorStop(1, 'rgba(120,60,40,0.05)'); 
-    ctx.fillStyle = tg; ctx.fillRect(-30, -130, 90, 200); ctx.restore();
-    const bvv = 0.06; 
-    // Enhanced chest shading with realistic breast shape
-    ctx.fillStyle = 'rgba(140,80,60,0.12)'; ctx.beginPath(); ctx.ellipse(-5, -52, 5, 34, 0, 0, 6.3); ctx.fill(); 
-    ctx.fillStyle = 'rgba(255,255,255,0.09)'; ctx.beginPath(); ctx.ellipse(22, -62, 5, 20, 0.1, 0, 6.3); ctx.fill();
-    // More realistic breast blush/stress effect
-    ctx.fillStyle = `rgba(240,140,150,${Math.min(0.32, strain * 0.22 + discomfort * 0.1 + 0.08)})`; 
-    ctx.beginPath(); 
-    ctx.ellipse(9, -46, 7 + Math.pow(sz, 0.7) * 1, 30, 0, 0, 6.3); 
-    ctx.fill();
-    // Improved belly with more natural shape
-    ctx.fillStyle = 'rgba(200,130,100,0.1)'; ctx.beginPath(); 
-    ctx.ellipse(12 + bellyFwd * 0.62, 12 + bellyDrop * 0.9, 18 + bvv * 15, 13 + bvv * 11, 0.15, 0, 6.3); 
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(160,90,70,0.2)'; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; 
-    ctx.beginPath(); 
-    ctx.ellipse(12 + bellyFwd * 0.62, 12 + bellyDrop * 0.9, 18 + bvv * 15, 13 + bvv * 11, 0.15, 0.2, 2.9); 
-    ctx.stroke();
+    ctx.save(); ctx.clip(); const tg = ctx.createLinearGradient(-20, 0, 40, 0); tg.addColorStop(0, 'rgba(70,30,30,0.18)'); tg.addColorStop(0.45, 'rgba(70,30,30,0)'); tg.addColorStop(0.85, `rgba(255,255,255,${sheenK})`); tg.addColorStop(1, 'rgba(70,30,30,0.06)'); ctx.fillStyle = tg; ctx.fillRect(-30, -130, 90, 200); ctx.restore();
+    const bvv = 0.06; ctx.fillStyle = 'rgba(120,60,50,0.13)'; ctx.beginPath(); ctx.ellipse(-5, -52, 5, 34, 0, 0, 6.3); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.ellipse(22, -62, 5, 20, 0.1, 0, 6.3); ctx.fill();
+    ctx.fillStyle = `rgba(240,120,130,${Math.min(0.36, strain * 0.25 + discomfort * 0.12 + 0.09)})`; ctx.beginPath(); ctx.ellipse(9, -46, 7, 30, 0, 0, 6.3); ctx.fill();
+    ctx.fillStyle = 'rgba(200,120,90,0)'; ctx.beginPath(); ctx.ellipse(12 + bellyFwd * 0.62, 12 + bellyDrop * 0.9, 18 + bvv * 15, 13 + bvv * 11, 0.15, 0, 6.3); ctx.fill();
+    ctx.strokeStyle = 'rgba(140,70,55,0)'; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.ellipse(12 + bellyFwd * 0.62, 12 + bellyDrop * 0.9, 18 + bvv * 15, 13 + bvv * 11, 0.15, 0.2, 2.9); ctx.stroke();
     if (bvv > 0.5) { ctx.strokeStyle = `rgba(255,255,255,${(bvv - 0.5) * 0.5})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(26 + bellyFwd * 0.78, -34 + bellyDrop * 0.1); ctx.quadraticCurveTo(34 + bellyFwd * 0.96, -20 + bellyDrop * 0.2, 31 + bellyFwd * 0.96, -4 + bellyDrop * 0.3); ctx.stroke(); }
     const nx = 15, ny = -16;
-    // More realistic navel with depth
-    ctx.fillStyle = 'rgba(130,70,50,0.38)'; ctx.beginPath(); 
-    ctx.ellipse(nx, ny, 1.6 + bloat * 1.2, 2.6 + bloat * 1.6, 0.2, 0, 6.3); 
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(180,110,90,0.3)'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
-    ctx.beginPath(); 
-    // More natural belly curve
-    ctx.arc(nx - bellyFwd * 0.25, ny + 6, 18 + bloat * 14, -0.5, 0.7); 
-    ctx.stroke();
-    // Subtle belly button shadow
-    ctx.fillStyle = 'rgba(80,40,20,0.15)'; 
-    ctx.beginPath(); 
-    ctx.ellipse(nx, ny + 1, 1.2, 2.2, 0, 0, 6.3); 
-    ctx.fill();
+    ctx.fillStyle = 'rgba(120,60,40,0.35)'; ctx.beginPath(); ctx.ellipse(nx, ny, 1.6 + bloat * 1.2, 2.6 + bloat * 1.6, 0.2, 0, 6.3); ctx.fill();
+    ctx.strokeStyle = 'rgba(180,100,80,0)'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(nx - bellyFwd * 0.25, ny + 6, 18 + bloat * 14, -0.5, 0.7); ctx.stroke();
     if (false) { ctx.strokeStyle = `rgba(220,120,110,${(bloat - 0.55) * 0.9})`; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(nx + 4 + k * 3, ny - 10 + k * 2); ctx.quadraticCurveTo(nx + 9 + k * 3, ny + 2, nx + 4 + k * 3, ny + 14 + k * 2); ctx.stroke(); } }
   }
   if (false) {
@@ -1652,29 +1522,18 @@ function drawCharacter(t, gas, poop, wet, shart, bloat) {
     ctx.beginPath(); ctx.moveTo(22 + sz * 7, -torsoLen + 8); ctx.quadraticCurveTo(bustOut - 3, -torsoLen + 24, underBustX - 3, -torsoLen + 36); ctx.stroke();
   }
 
-  // More realistic neck with better skin tone
-  ctx.fillStyle = '#f5cba7'; ctx.beginPath(); ctx.roundRect(-3.5 - Math.pow(sz, 0.7) * 1.2, -torsoLen - 25, 12.5 + Math.pow(sz, 0.7) * 2.4, 20, 5); ctx.fill();
+  ctx.fillStyle = '#eab08b'; ctx.beginPath(); ctx.roundRect(-3.5 - sz * 1.5, -torsoLen - 25, 12.5 + sz * 3, 20, 5); ctx.fill();
   ctx.save(); ctx.translate(4, -torsoLen - 39);
   ctx.rotate(-spA * (isQuad ? 0.92 : 0.82) + moodPitch + Math.sin(t * 0.7) * 0.03);
-  // Head with more realistic skin tone
-  ctx.beginPath(); ctx.arc(0, 0, 16.5 + Math.pow(sz, 0.7) * 0.65, 0, Math.PI * 2); ctx.fill();
-  // More defined jawline
+  ctx.beginPath(); ctx.arc(0, 0, 16.5 + sz * 0.8, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.moveTo(11, -5); ctx.quadraticCurveTo(21, -1, 17.5, 3); ctx.quadraticCurveTo(18, 9, 12, 13); ctx.quadraticCurveTo(7, 16, 1, 15); ctx.fill();
-  // Subtle cheek blush
-  ctx.fillStyle = 'rgba(240,140,140,0.12)'; 
-  ctx.beginPath(); ctx.ellipse(8, 0, 4, 3, 0, 0, 6.3); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(-8, 0, 4, 3, 0, 0, 6.3); ctx.fill();
   drawFace(moodI, exprVar, discomfort, strain, t, faceEventS(gas, poop, bloat, em)); faceExtras(t, strain, discomfort);
-  // More realistic hair with better shape and highlights
-  ctx.fillStyle = '#2a1e18';
-  ctx.beginPath(); ctx.arc(-2.4, -1.4, 17.4 + Math.pow(sz, 0.7) * 0.65, Math.PI * 0.55, Math.PI * 1.85); ctx.bezierCurveTo(8.5, -18.5, -13, -17, -17.4, 3.3); ctx.fill();
+  ctx.fillStyle = '#1e293b';
+  ctx.beginPath(); ctx.arc(-2.4, -1.4, 17.4 + sz * 0.8, Math.PI * 0.55, Math.PI * 1.85); ctx.bezierCurveTo(8.5, -18.5, -13, -17, -17.4, 3.3); ctx.fill();
   ctx.beginPath(); ctx.moveTo(-15.5, -7.5); ctx.bezierCurveTo(-34 - hs, -12, -37 - hs * 1.3, 17, -27 - hs * 1.8, 37); ctx.bezierCurveTo(-19.5, 21, -18.5, 3.3, -14.8, -1.4); ctx.fill();
-  // Hair highlights
-  ctx.fillStyle = 'rgba(60,40,30,0.4)';
-  ctx.beginPath(); ctx.arc(-2.4, -1.4, 17.4 + Math.pow(sz, 0.7) * 0.65, Math.PI * 0.65, Math.PI * 1.75); ctx.bezierCurveTo(6.5, -16.5, -11, -15, -15.4, 1.3); ctx.fill();
   ctx.restore(); ctx.restore();
 
-  const rot = pelvBase() + sp.bend * 0.14 + pelvOff, slip = bare ? 0 : Math.min(34, 12 + em * 8.5 * out.str + wetSoak * 4 + Math.pow(sz, 0.7) * 3.2);
+  const rot = pelvBase() + sp.bend * 0.14 + pelvOff, slip = bare ? 0 : Math.min(34, 12 + em * 8.5 * out.str + wetSoak * 4 + sz * 4);
   if (!bare) { legAnk = [rig.fl.ex, rig.fl.ey]; drawPantsSag(hx, hy, hipR, rig.fl.jx, rig.fl.jy, slip, em, stain, wetSoak, wearMode === 1 ? UND[undI].c : out.b1, rot, wearMode === 0 && out.latex); }
   
   drawLimb(hx, hy, hipR * (1 + qk), rig.fl.jx, rig.fl.jy, kneeR, rig.fl.ex, rig.fl.ey, calfR, wearMode >= 1 ? '#eab08b' : out.b1, wearMode === 0 && out.latex);
@@ -1725,21 +1584,7 @@ function burstGas(gas, wet, shart, tens, ox, oy, dir, forceCnt = 0) {
   stinkHaze = Math.min(1, stinkHaze + relGas * 0.008 * vScale);
   if (isDirtyShart) hazeO = Math.min(1, hazeO + relGas * 0.012 * vScale); else hazeG = Math.min(1, hazeG + relGas * 0.01 * vScale * (1 + sbdV() * 1.5));
   if (!forceCnt && Math.random() < 0.35) addBloat(-relGas * 0.22);
-  // Enhanced tactile feedback for gas release
-  if (relGas > 0.48) {
-    const shakeAmount = Math.pow((relGas - 0.45) / 0.55, 1.35) * 8.2 * Math.min(1.7, vScale);
-    shake = Math.max(shake, shakeAmount);
-    // Add body jiggle based on gas intensity
-    buttV += shakeAmount * 0.5;
-    sp.bagJig = Math.max(sp.bagJig, Math.min(1, relGas * 0.6));
-  }
-  
-  // Add visual feedback for gas release
-  if (relGas > 0.3) {
-    for (let i = 0; i < Math.ceil(relGas * 2); i++) {
-      ripples.push({ x: ox + (Math.random() - 0.5) * 20, y: oy, r: 3, a: 0.3 });
-    }
-  }
+  if (relGas > 0.48) shake = Math.max(shake, Math.pow((relGas - 0.45) / 0.55, 1.35) * 8.2 * Math.min(1.7, vScale));
   const cnt = forceCnt || Math.ceil(relGas * (5.2 + vScale * 5.0) * (1 - squirtV() * 0.7)), coneSpread = bare ? (0.36 + (1 - tens) * 0.38 + relGas * 0.26) : (0.88 + (1 - tens) * 0.68);
 
   for (let i = 0; i < cnt; i++) {
@@ -1926,62 +1771,21 @@ function renderLogs(inBowlFilter) {
     if (Boolean(b.inBowl) !== inBowlFilter || b.n.length < 2) continue;
     ctx.save(); ctx.globalAlpha = b.a; ctx.lineCap = 'round'; ctx.strokeStyle = b.c;
     for (let i = 0; i < b.n.length - 1; i++) {
-      // Enhanced poop segment with more realistic thickness variation
-      const thickness = Math.max(2, b.n[i].r + b.n[i + 1].r);
-      ctx.lineWidth = thickness;
+      ctx.lineWidth = Math.max(2, b.n[i].r + b.n[i + 1].r);
       ctx.beginPath(); ctx.moveTo(b.n[i].x, b.n[i].y); ctx.lineTo(b.n[i + 1].x, b.n[i + 1].y); ctx.stroke();
-      if (b.solid) { 
-        const A = b.n[i], B = b.n[i + 1], mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, rr = (A.r + B.r) / 2, an = Math.atan2(B.y - A.y, B.x - A.x), px = Math.cos(an + 1.57), py = Math.sin(an + 1.57);
-        // Enhanced gloss with more realistic lighting
-        if (pStyle.gloss) { 
-          ctx.strokeStyle = `rgba(255,255,255,${0.09 * pStyle.gloss})`; 
-          ctx.lineWidth = Math.max(1, rr * 0.4); 
-          ctx.beginPath(); 
-          ctx.moveTo(A.x - px * A.r * 0.35, A.y - py * A.r * 0.35); 
-          ctx.lineTo(B.x - px * B.r * 0.35, B.y - py * B.r * 0.35); 
-          ctx.stroke(); 
-        }
-        // Enhanced texture with more variation
-        if (pStyle.bits && i % 2 === 0) { 
-          ctx.fillStyle = (i % 4 === 0) ? 'rgba(255,230,170,0.2)' : 'rgba(0,0,0,0.25)'; 
-          ctx.beginPath(); 
-          ctx.arc(mx + px * rr * 0.25 * Math.sin(i * 1.7), my + py * rr * 0.25 * Math.sin(i * 1.7), Math.max(1.2, rr * 0.25 * pStyle.bits), 0, 6.3); 
-          ctx.fill(); 
-        }
-        // Enhanced ridged texture
-        if (pStyle.tex === 1 && i % 2 === 1) { 
-          ctx.strokeStyle = 'rgba(0,0,0,0.25)'; 
-          ctx.lineWidth = 1.2; 
-          ctx.beginPath(); 
-          ctx.moveTo(mx + px * rr, my + py * rr); 
-          ctx.lineTo(mx - px * rr, my - py * rr); 
-          ctx.stroke(); 
-        }
-        ctx.strokeStyle = b.c; 
-      }
+      if (b.solid) { const A = b.n[i], B = b.n[i + 1], mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, rr = (A.r + B.r) / 2, an = Math.atan2(B.y - A.y, B.x - A.x), px = Math.cos(an + 1.57), py = Math.sin(an + 1.57);
+        if (pStyle.gloss) { ctx.strokeStyle = `rgba(255,255,255,${0.07 * pStyle.gloss})`; ctx.lineWidth = Math.max(1, rr * 0.35); ctx.beginPath(); ctx.moveTo(A.x - px * A.r * 0.35, A.y - py * A.r * 0.35); ctx.lineTo(B.x - px * B.r * 0.35, B.y - py * B.r * 0.35); ctx.stroke(); }
+        if (pStyle.bits && i % 2 === 0) { ctx.fillStyle = (i % 4 === 0) ? 'rgba(255,230,170,0.16)' : 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.arc(mx + px * rr * 0.25 * Math.sin(i * 1.7), my + py * rr * 0.25 * Math.sin(i * 1.7), Math.max(1.2, rr * 0.22 * pStyle.bits), 0, 6.3); ctx.fill(); }
+        if (pStyle.tex === 1 && i % 2 === 1) { ctx.strokeStyle = 'rgba(0,0,0,0.2)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(mx + px * rr, my + py * rr); ctx.lineTo(mx - px * rr, my - py * rr); ctx.stroke(); }
+        if (false) { ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(mx + px * rr, my + py * rr); ctx.lineTo(mx - px * rr * 0.2, my - py * rr * 0.2); ctx.stroke(); }
+        ctx.strokeStyle = b.c; }
     }
     ctx.restore();
   }
   for (const l of lumps) {
     if (Boolean(l.inBowl) !== inBowlFilter) continue;
-    ctx.save(); ctx.globalAlpha = l.a; ctx.translate(l.x, l.y); ctx.rotate(l.rot); 
-    // Enhanced lump with more realistic shape
-    ctx.fillStyle = l.c;
-    ctx.beginPath(); 
-    // Slightly irregular ellipse for more natural look
-    ctx.ellipse(0, 0, l.r * 1.18, l.r * 0.82, 0, 0, Math.PI * 2); 
-    ctx.fill(); 
-    // Enhanced highlight with more realistic position
-    ctx.fillStyle = 'rgba(255,255,255,0.22)'; 
-    ctx.beginPath(); 
-    ctx.ellipse(-l.r * 0.3, -l.r * 0.25, l.r * 0.4, l.r * 0.22, 0, 0, Math.PI * 2); 
-    ctx.fill(); 
-    // Add subtle shadow for depth
-    ctx.fillStyle = 'rgba(0,0,0,0.15)'; 
-    ctx.beginPath(); 
-    ctx.ellipse(l.r * 0.25, l.r * 0.3, l.r * 0.3, l.r * 0.15, 0, 0, Math.PI * 2); 
-    ctx.fill(); 
-    ctx.restore();
+    ctx.save(); ctx.globalAlpha = l.a; ctx.translate(l.x, l.y); ctx.rotate(l.rot); ctx.fillStyle = l.c;
+    ctx.beginPath(); ctx.ellipse(0, 0, l.r * 1.18, l.r * 0.82, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.beginPath(); ctx.ellipse(-l.r * 0.3, -l.r * 0.25, l.r * 0.4, l.r * 0.22, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   }
   if (inBowlFilter) ctx.restore();
 }
@@ -2195,28 +1999,7 @@ function loop(now) {
   for (let i = clouds.length - 1; i >= 0; i--) {
     const c = clouds[i]; c.x += c.vx; c.y += c.vy; c.vx *= 0.96; c.vy -= 0.025; c.r += 0.72; c.a -= 0.0075;
     if (c.a <= 0) { clouds.splice(i, 1); continue; }
-    // Enhanced cloud rendering with more realistic shape and texture
-    ctx.fillStyle = `rgba(${c.col || '132,204,22'},${c.a * 0.85})`; 
-    ctx.beginPath(); 
-    // Main cloud body with wavy edges
-    ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); 
-    ctx.fill(); 
-    // Secondary puffs with varying opacity
-    ctx.fillStyle = `rgba(${c.col || '132,204,22'},${c.a * 0.6})`; 
-    ctx.beginPath(); 
-    ctx.arc(c.x + c.r * 0.55, c.y - c.r * 0.2, c.r * 0.6, 0, 6.3); 
-    ctx.fill(); 
-    ctx.beginPath(); 
-    ctx.arc(c.x - c.r * 0.4, c.y + c.r * 0.35, c.r * 0.5, 0, 6.3); 
-    ctx.fill();
-    // Add subtle texture with smaller puffs
-    ctx.fillStyle = `rgba(${c.col || '132,204,22'},${c.a * 0.4})`; 
-    ctx.beginPath(); 
-    ctx.arc(c.x + c.r * 0.2, c.y - c.r * 0.45, c.r * 0.3, 0, 6.3); 
-    ctx.fill();
-    ctx.beginPath(); 
-    ctx.arc(c.x - c.r * 0.6, c.y + c.r * 0.1, c.r * 0.35, 0, 6.3); 
-    ctx.fill();
+    ctx.fillStyle = `rgba(${c.col || '132,204,22'},${c.a})`; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(c.x + c.r * 0.55, c.y - c.r * 0.2, c.r * 0.6, 0, 6.3); ctx.fill(); ctx.beginPath(); ctx.arc(c.x - c.r * 0.4, c.y + c.r * 0.35, c.r * 0.5, 0, 6.3); ctx.fill();
   }
   { const vg = ctx.createRadialGradient(anchorX, floorY - 120 * scale, 60, anchorX, floorY - 120 * scale, Math.max(w, h) * 0.75); vg.addColorStop(0, 'rgba(255,200,170,0.1)'); vg.addColorStop(1, 'rgba(90,40,50,0.16)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, w, floorY); }
   { const hz = (c, a) => { if (a < 0.01) return; const g = ctx.createRadialGradient(w * 0.5, h * 0.45, Math.min(w, h) * 0.15, w * 0.5, h * 0.45, Math.max(w, h) * 0.75); g.addColorStop(0, `rgba(${c},${a * 0.25})`); g.addColorStop(1, `rgba(${c},${a})`); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); };
@@ -2244,8 +2027,6 @@ $('btnPose').onclick = () => { buttV += 0.5; poseI = (poseI + 1) % (hasToilet ? 
 $('btnToilet').onclick = () => { SFX.init(); hasToilet = !hasToilet; $('btnToilet').textContent = hasToilet ? '🚽 Toilet: ON' : '🚽 Toilet: OFF'; $('btnToilet').classList.toggle('on', hasToilet); const tIdx = POSES.length - 1; if (hasToilet) { poseI = tIdx; $('btnPose').textContent = POSES[tIdx].lbl; } else if (poseI === tIdx) { poseI = 0; $('btnPose').textContent = POSES[0].lbl; } sp.holdX = sp.holdY = 0; cutLog(); syncStatus(); };
 $('btnPers').onclick = () => { moodI = (moodI + 1) % MOODS.length; exprVar = Math.floor(Math.random() * 3); exprTimer = 2.2; $('btnPers').textContent = MOODS[moodI]; };
 $('btnImmob').onclick = () => { immob = !immob; $('btnImmob').textContent = immob ? '⚓ Max Lock: ON' : '⚓ Max Lock: OFF'; $('btnImmob').classList.toggle('on', immob); syncStatus(); };
-const _x4 = () => { SFX.init(); bare = !bare; $('btnUndress').textContent = bare ? '⬆️ Bottoms: OFF' : '⬇️ Bottoms: ON'; $('btnUndress').classList.toggle('on', bare); if (bare) { const p = orificePos(); dropBag(p.x, p.y); } else cutLog(); syncStatus(); };
-$('btnOutfit').onclick = () => { outI = (outI + 1) % OUTFITS.length; $('btnOutfit').textContent = OUTFITS[outI].lbl; };
 const AFTER = ['Off', 'Auto', 'Fan', 'Slap', 'Nose', 'Waft'];
 
 const CAMS = [{ n: 'Full', f: [-40, -110], z: 1, c: 0 }, { n: 'Butt', f: [-72, -58], z: 2, c: 1 }, { n: 'Belly', f: [10, -105], z: 1.9, c: 1 }, { n: 'Face', f: [14, -188], z: 2.6, c: 1 }, { n: 'Floor', f: [-70, -30], z: 1.7, c: 1 }];
@@ -2289,9 +2070,6 @@ function drawWall(w, h) {
 }
 $('btnSaveFav').onclick = () => { try { const o = {}; document.querySelectorAll('input[type=range]').forEach(e => { o[e.id] = e.value; }); localStorage.setItem('sbFav', JSON.stringify(o)); $('btnSaveFav').textContent = '⭐ Saved!'; setTimeout(() => { $('btnSaveFav').textContent = '⭐ Save favorite'; }, 1200); } catch (err) {} };
 $('btnLoadFav').onclick = () => { try { const o = JSON.parse(localStorage.getItem('sbFav') || 'null'); if (o) for (const k in o) { const el = $(k); if (el) { el.value = o[k]; el.dispatchEvent(new Event('input')); } } } catch (err) {} };
-const WEAR = ['Pants', 'Underwear', 'Pulled down', 'Bare'], UND = [{ n: 'White', c: '#f4f1ea' }, { n: 'Black', c: '#26262b' }, { n: 'Pink', c: '#f0a6c0' }, { n: 'Red', c: '#c0283c' }];
-$('btnUndress').onclick = () => { SFX.init(); wearMode = (wearMode + 1) % 4; const nb = wearMode >= 2; if (nb && !bare) { const p = orificePos(); dropBag(p.x, p.y); } else if (!nb) cutLog(); bare = nb; $('btnUndress').textContent = '👖 ' + WEAR[wearMode]; $('btnUndress').classList.toggle('on', bare); syncStatus(); };
-$('btnUnd').onclick = () => { undI = (undI + 1) % UND.length; $('btnUnd').textContent = '🩲 Underwear: ' + UND[undI].n; };
 $('btnFEng').onclick = () => { SFX.mode = SFX.mode === 2 ? 1 : 2; $('btnFEng').textContent = '🔊 Fart engine: ' + (SFX.mode === 2 ? 'Simulated' : 'Classic'); };
 const TEXS = ['Smooth', 'Ridged', 'Lumpy'], BITS = ['None', 'Some', 'Lots'], GLS = ['Matte', 'Sheen', 'Wet'];
 $('btnPCol').onclick = () => { pStyle.col = (pStyle.col + 1) % PCOLS.length; applyPal(); $('btnPCol').textContent = '💩 Color: ' + PCOLS[pStyle.col][0]; };
