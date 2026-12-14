@@ -522,22 +522,25 @@ const SFX = {
 };
 
 const POSES = [
-  { lbl: '🧘 Pose: Stand', mode: 'biped', hipX: -12, hipY: -124, sp: 0.14, pelv: 0.05, ffX: 16, ffY: -12, bfX: -6, bfY: -14, emit: 0.35 },
-  { lbl: '🏋️ Pose: Squat', mode: 'biped', hipX: -36, hipY: -84, sp: 0.30, pelv: -0.22, ffX: 24, ffY: -12, bfX: 0, bfY: -14, emit: 0.85 },
-  { lbl: '🧎‍♀️ Pose: Crouch', mode: 'biped', hipX: -48, hipY: -68, sp: 0.52, pelv: -0.34, ffX: 20, ffY: -12, bfX: -4, bfY: -14, emit: 1.05 },
-  { lbl: '🙇‍♀️ Pose: Lean', mode: 'biped', hipX: -22, hipY: -120, sp: 0.85, pelv: 0.36, ffX: 14, ffY: -12, bfX: -6, bfY: -14, emit: 0.12 },
-  { lbl: '🐾 Pose: All-Fours', mode: 'quad', hipX: -34, hipY: -78, sp: 1.48, pelv: 0.46, ffX: -28, ffY: -12, bfX: -42, bfY: -14, emit: 0.05 },
-  { lbl: '💃 Pose: Arch', mode: 'biped', hipX: -16, hipY: -122, sp: -0.1, pelv: 0.3, ffX: 14, ffY: -12, bfX: -8, bfY: -14, emit: 0.2 },
-  { lbl: '💃 Pose: Hip Pop', mode: 'biped', hipX: -8, hipY: -120, sp: 0.04, pelv: 0.2, ffX: 22, ffY: -12, bfX: -14, bfY: -14, emit: 0.28 },
-  { lbl: '🙇 Pose: Bend Over', mode: 'biped', hipX: -30, hipY: -116, sp: 1.15, pelv: 0, ffX: 10, ffY: -12, bfX: -10, bfY: -14, emit: 0.05 },
-  { lbl: '🛏 Pose: Lie Back', mode: 'biped', hipX: -4, hipY: -64, sp: -1.5, pelv: 0.1, ffX: 38, ffY: -14, bfX: 30, bfY: -14, emit: 1.5 },
-  { lbl: '🦵 Pose: Legs Up', mode: 'biped', hipX: -4, hipY: -66, sp: -1.5, pelv: 0.1, ffX: 6, ffY: -188, bfX: -2, bfY: -184, emit: 1.2 },
-  { lbl: '🏋️ Pose: Wide Squat', mode: 'biped', hipX: -44, hipY: -78, sp: 0.12, pelv: -0.3, ffX: 42, ffY: -12, bfX: -22, bfY: -14, emit: 0.9 },
-  { lbl: '🧎 Pose: Deep Squat', mode: 'biped', hipX: -44, hipY: -58, sp: 0.35, pelv: -0.25, ffX: 34, ffY: -12, bfX: -6, bfY: -14, emit: 1.1 },
-  { lbl: '🙇 Pose: Hunch', mode: 'biped', hipX: -26, hipY: -118, sp: 0.6, pelv: 0.15, ffX: 14, ffY: -12, bfX: -8, bfY: -14, emit: 0.2 },
-  { lbl: '🚽 Pose: Toilet', mode: 'toilet', hipX: -74, hipY: -116, sp: 0.16, pelv: -0.26, ffX: -12, ffY: -12, bfX: -28, bfY: -14, emit: 1.48 }
+  { lbl: '\ud83e\uddd8 Pose: Stand', mode: 'biped', hipX: -12, hipY: -124, sp: 0.14, pelv: 0.05, ffX: 16, ffY: -12, bfX: -6, bfY: -14, emit: 0.35 },
+  { lbl: '\ud83d\ude47\u200d\u2640\ufe0f Pose: Lean Forward', mode: 'biped', hipX: -22, hipY: -120, sp: 0.85, pelv: 0.36, ffX: 14, ffY: -12, bfX: -6, bfY: -14, emit: 0.12 },
+  { lbl: '\ud83d\ude47 Pose: Bend Over', mode: 'biped', hipX: -30, hipY: -116, sp: 1.15, pelv: 0, ffX: 10, ffY: -12, bfX: -10, bfY: -14, emit: 0.05 },
+  { lbl: '\ud83c\udfcb\ufe0f Pose: Squat', mode: 'biped', hipX: -36, hipY: -84, sp: 0.30, pelv: -0.22, ffX: 24, ffY: -12, bfX: 0, bfY: -14, emit: 0.85 },
+  { lbl: '\ud83c\udfcb\ufe0f Pose: Wide Squat', mode: 'biped', hipX: -44, hipY: -78, sp: 0.12, pelv: -0.3, ffX: 42, ffY: -12, bfX: -22, bfY: -14, emit: 0.9 },
+  { lbl: '\ud83e\uddce\u200d\u2640\ufe0f Pose: Crouch', mode: 'biped', hipX: -48, hipY: -68, sp: 0.52, pelv: -0.34, ffX: 20, ffY: -12, bfX: -4, bfY: -14, emit: 1.05 },
+  { lbl: '\ud83e\uddce Pose: Deep Squat', mode: 'biped', hipX: -44, hipY: -58, sp: 0.35, pelv: -0.25, ffX: 34, ffY: -12, bfX: -6, bfY: -14, emit: 1.1 },
+  { lbl: '\ud83d\udc83 Pose: Arch', mode: 'biped', hipX: -16, hipY: -122, sp: -0.1, pelv: 0.3, ffX: 14, ffY: -12, bfX: -8, bfY: -14, emit: 0.2 },
+  { lbl: '\ud83d\udc83 Pose: Hip Pop', mode: 'biped', hipX: -8, hipY: -120, sp: 0.04, pelv: 0.2, ffX: 22, ffY: -12, bfX: -14, bfY: -14, emit: 0.28 },
+  { lbl: '\ud83d\ude47 Pose: Hunch', mode: 'biped', hipX: -26, hipY: -118, sp: 0.6, pelv: 0.15, ffX: 14, ffY: -12, bfX: -8, bfY: -14, emit: 0.2 },
+  { lbl: '\ud83d\udc3e Pose: All-Fours', mode: 'quad', hipX: -34, hipY: -78, sp: 1.48, pelv: 0.46, ffX: -28, ffY: -12, bfX: -42, bfY: -14, emit: 0.05 },
+  { lbl: '\ud83d\udecf Pose: Lie Back', mode: 'biped', hipX: -4, hipY: -64, sp: -1.5, pelv: 0.1, ffX: 38, ffY: -14, bfX: 30, bfY: -14, emit: 1.5 },
+  { lbl: '\ud83e\uddb5 Pose: Legs Up', mode: 'biped', hipX: -4, hipY: -66, sp: -1.5, pelv: 0.1, ffX: 6, ffY: -188, bfX: -2, bfY: -184, emit: 1.2 },
+  { lbl: '\ud83e\uddb5 Pose: Spread Eagle', mode: 'biped', hipX: -4, hipY: -66, sp: -1.5, pelv: 0.1, ffX: 6, ffY: -188, bfX: -2, bfY: -184, emit: 1.2 },
+  { lbl: '\ud83d\udecf Pose: On Back', mode: 'biped', hipX: -8, hipY: -62, sp: -1.4, pelv: 0.05, ffX: 42, ffY: -16, bfX: 34, bfY: -16, emit: 1.45 },
+  { lbl: '\ud83d\udebd Pose: Toilet', mode: 'toilet', hipX: -74, hipY: -116, sp: 0.16, pelv: -0.26, ffX: -12, ffY: -12, bfX: -28, bfY: -14, emit: 1.48 }
 ];
-for (let i = POSES.length - 1; i >= 0; i--) if (/Lie Back|Legs Up/.test(POSES[i].lbl)) POSES.splice(i, 1);
+// Keep all poses including sensual ones
+
 const MOODS = ['😳 Mood: Shy', '😡 Mood: Tense', '😏 Mood: Relieved'];
 const OUTFITS = [
   { lbl: '👖 Leggings', t1: '#e2e8f0', b1: '#475569', b2: '#334155', str: 1.0, latex: false },
