@@ -881,7 +881,14 @@ function getRigBase() {
 
 function orificePos() {
   if (isOnToilet() && hasToilet) return { x: anchorX - 78 * scale, y: floorY - 78 * scale };
-  const r = getRig(), hipR = (62 + (+sizeS.value / 100) * 48) * gF(), rot = pelvBase() + sp.bend * 0.14 + pelvOff, ox = oriLocal(hipR)[0], oy = oriLocal(hipR)[1];
+  const r = getRig(), hipR = (62 + (+sizeS.value / 100) * 48) * gF(), rot = pelvBase() + sp.bend * 0.14 + pelvOff;
+  let ox = oriLocal(hipR)[0], oy = oriLocal(hipR)[1];
+  // Fix orifice direction for lying down poses
+  const curPose = POSES[poseI];
+  if (curPose && curPose.sp < -0.5) {
+    // For lying down poses, flip the orifice to point the right way
+    ox = -ox;
+  }
   return { x: anchorX + (r.hx + ox * Math.cos(rot) - oy * Math.sin(rot)) * scale, y: Math.min(floorY - 8, floorY + (r.hy + ox * Math.sin(rot) + oy * Math.cos(rot)) * scale) };
 }
 
