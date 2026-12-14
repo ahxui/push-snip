@@ -116,6 +116,7 @@ input[type=range]{height:11px !important}
     <div class="u"><div class="lbl"><span>🎚 Tone</span><span id="toneOut">50%</span></div><input type="range" id="toneSlider" min="0" max="100" value="50" style="background:#a7f3d0"></div>
     
     <div class="u"><div class="lbl"><span>🍑 Jiggle</span><span id="jigOut">100%</span></div><input type="range" id="jigSlider" min="0" max="100" value="100" style="background:#f9a8d4"></div>
+    <div class="u"><div class="lbl"><span>🌌 Event Horizon</span><span id="ehOut">0%</span></div><input type="range" id="ehSlider" min="0" max="100" value="0" style="background:#6366f1"></div>
     <div class="u"><div class="lbl"><span>🎈 Pressure</span><span id="bloatOut">60%</span></div><input type="range" id="bloatSlider" min="0" max="100" value="60"></div>
     <div class="u"><div class="lbl"><span>📏 Body Size</span><span id="sizeOut">20%</span></div><input type="range" id="sizeSlider" min="0" max="100" value="20"></div>
     <div class="u"><div class="lbl"><span>💪 Push Force</span><span id="forceOut">26%</span></div><input type="range" id="forceSlider" min="0" max="100" value="26" style="background:#f87171"></div>
@@ -234,9 +235,9 @@ const SFX = {
             s *= 1 - 0.5 * sp2 * (0.5 + 0.5 * Math.sin(FP.t * TP * (9 + sp2 * 14)));
             s *= 1 - 0.6 * sqy * (0.5 + 0.5 * Math.sin(FP.t * TP * (18 + sqy * 20)));
             s += nz * FP.expl * FP.bl * FP.a * 0.8;
-            if (Math.random() < (FP.wet * 0.5 + FP.wetB * 1.8) * FP.a * 0.0003) FP.bubs.push({ f: (110 + Math.random() * 260) * (1 - 0.4 * dp), p: 0, a: 0.2 + Math.random() * 0.4, d: 0 });
+            if (Math.random() < (FP.wet * 0.5 + FP.wetB * 1.8) * FP.a * 0.0003) FP.bubs.push({ f: (80 + Math.random() * 300) * (1 - 0.35 * dp), p: 0, a: 0.25 + Math.random() * 0.5, d: 0 });
             for (let k = FP.bubs.length - 1; k >= 0; k--) { const b = FP.bubs[k]; b.f *= 1.00035; b.p += b.f / sr * TP; b.d += 1 / sr; const env = Math.exp(-b.d * 38); if (env < 0.01) { FP.bubs.splice(k, 1); continue; } s += Math.sin(b.p) * b.a * env; }
-            if (ppy > 0.02 && Math.random() < ppy * FP.a * 18 / sr) FP.gr.push({ f: 70 + Math.random() * 150, p: 0, d: 0, len: 0.04 + Math.random() * 0.07, a: 0.25 + Math.random() * 0.4 });
+            if (ppy > 0.02 && Math.random() < ppy * FP.a * 18 / sr) FP.gr.push({ f: 50 + Math.random() * 180, p: 0, d: 0, len: 0.05 + Math.random() * 0.1, a: 0.3 + Math.random() * 0.5 });
             for (let k = FP.gr.length - 1; k >= 0; k--) { const e = FP.gr[k]; e.d += 1 / sr; if (e.d > e.len * 3) { FP.gr.splice(k, 1); continue; } e.f *= 0.9997; e.p += e.f / sr * TP; s += (Math.sin(e.p) * 0.8 + FP.nl * 0.3) * e.a * Math.exp(-e.d / (e.len * 0.45)); }
             if (FP.wet > 0.2 && Math.random() < FP.wet * FP.a * 0.00012) FP.sp = Math.floor(0.012 * sr * (0.5 + Math.random()));
             if (FP.sp > 0) { FP.sp--; s += nz * 0.5; }
@@ -273,9 +274,12 @@ const SFX = {
             PP.lpz += (nz - PP.lpz) * (0.012 + 0.006 * (1 - PP.size));
             let s = PP.lpz * PP.a * (1.4 + 1.2 * PP.size) * (0.6 + 0.4 * Math.sin(PP.t * TP * (2 + 6 * (1 - PP.size) + PP.sq * 18)));
             const rate = 3 + PP.a * 16 * (1 - PP.size * 0.5) + PP.sq * 26;
-            if (Math.random() < PP.a * rate / sr) PP.ev.push({ f: (PP.hard > 0.5 ? 150 + Math.random() * 120 : 70 + Math.random() * 220) * (1 - 0.45 * PP.size) * (1 + PP.pb * 0.5), p: 0, d: 0, len: (0.03 + Math.random() * 0.06) * (1 + PP.size), a: (0.2 + Math.random() * 0.45) * (0.6 + 0.6 * PP.a) });
+            if (Math.random() < PP.a * rate / sr) PP.ev.push({ f: (PP.hard > 0.5 ? 100 + Math.random() * 150 : 50 + Math.random() * 250) * (1 - 0.4 * PP.size) * (1 + PP.pb * 0.6), p: 0, d: 0, len: (0.04 + Math.random() * 0.08) * (1 + PP.size * 1.2), a: (0.25 + Math.random() * 0.5) * (0.6 + 0.6 * PP.a) });
             for (let k = PP.ev.length - 1; k >= 0; k--) { const e = PP.ev[k]; e.d += 1 / sr; if (e.d > e.len * 3) { PP.ev.splice(k, 1); continue; } e.f *= 0.9997; e.p += e.f / sr * TP; const env = Math.exp(-e.d / (e.len * 0.45)); s += (Math.sin(e.p) * 0.8 + nz * 0.35 * PP.wet) * e.a * env; }
-            if (PP.hard > 0.2) s += Math.sin(PP.t * TP * (210 + 90 * Math.sin(PP.t * 3.1))) * 0.07 * PP.hard * PP.a * (0.5 + 0.5 * Math.sin(PP.t * TP * 3.7));
+            if (PP.hard > 0.2) s += Math.sin(PP.t * TP * (180 + 100 * Math.sin(PP.t * 3.1))) * 0.09 * PP.hard * PP.a * (0.5 + 0.5 * Math.sin(PP.t * TP * 3.7));
+            if (PP.hard > 0.4) s += Math.sin(PP.t * TP * (90 + 50 * Math.sin(PP.t * 2.3))) * 0.05 * (PP.hard - 0.2) * PP.a * (0.4 + 0.6 * Math.sin(PP.t * TP * 2.9));
+            if (PP.hard > 0.6) s += Math.sin(PP.t * TP * (45 + 25 * Math.sin(PP.t * 1.7))) * 0.03 * (PP.hard - 0.5) * PP.a * (0.3 + 0.7 * Math.sin(PP.t * TP * 1.9));
+
             o[i] = Math.max(-1, Math.min(1, s));
           }
         };
@@ -546,13 +550,14 @@ let poseI = 0, moodI = 0, exprVar = 0, exprTimer = 0, outI = 0, bare = false, im
 let cur = { ...POSES[0] }, gurgleT = 0, shake = 0, bagMass = 0, sagVisual = 0, stain = 0, wetSoak = 0, orificeResidue = 0, toiletFill = 0, flushAnim = 0, peekAmount = 0, gasHold = 0, stinkHaze = 0, bowlSmear = 0;
 const sp = { gx: 0, gvx: 0, gy: 0, gvy: 0, bb: 0, bv: 0, holdX: 0, holdY: 0, lift: 0, bend: 0, bagJig: 0, patT: 0 };
 let crumbleV = 0, bagPos = null, squeezing = false, sqT = 0, stainC = null, pulseHi = false, pulseNow = 0, fartOn = true, fartT = 0, fartJit = 0;
-const forceS = $('forceSlider'), fartVolS = $('fartVolSlider'), squirtS = $('squirtSlider'), undS = $('undSlider'), tightS = $('tightSlider'), clenchS = $('clenchSlider'), volS = $('volSlider'), toneS = $('toneSlider'), jigS = $('jigSlider');
+const forceS = $('forceSlider'), fartVolS = $('fartVolSlider'), squirtS = $('squirtSlider'), undS = $('undSlider'), tightS = $('tightSlider'), clenchS = $('clenchSlider'), volS = $('volSlider'), toneS = $('toneSlider'), jigS = $('jigSlider'), ehS = $('ehSlider');
 const squirtV = () => Math.max(+squirtS.value / 100, clamp((0.25 - +forceS.value / 100) / 0.25, 0, 1)), undV = () => +undS.value / 100;
 const tightV = () => +tightS.value / 100, clenchV = () => +clenchS.value / 100, toneK = () => 0.45 + (+toneS.value / 100) * 1.1;
 const sv = id => +$(id).value / 100, sbdV = () => sv('snSbd'), explV = () => sv('snExp'), deepV = () => sv('snDeep');
+const ehV = () => +ehS.value / 100, gF = () => 1 + Math.pow(ehV(), 1.2) * 9.4, legF = () => 1 + (gF() - 1) * 0.55;
 const jigV = () => +jigS.value / 100, oriLocal = R => { const ph = 2.7, rr = R * 0.86; return [Math.cos(ph) * rr, Math.sin(ph) * rr]; };
 const getGasVol = () => 0.55 + (+fartVolS.value / 100) * 1.75;
-let bellyV = 0.6, bellyVel = 0, legAnk = [0, -12], crown = 0, reactMode = 0, reactKind = 'fan', reactT = 0, reactEl = 0, reactSlap = 0, fartArm = false, gapeV = 0, winkT = 0, peakP = 0, canalR = 0, canalD = 0, valsalva = 0, gasPeak = 0, poopWas = false, gasWas = false, wearMode = 0, undI = 0, sheenK = 0.14, shapeI = 0, goopLvl = 0, messK = 1, growMode = 0, flies = [], goops = [], buttX = 0, buttV = 0, prevSw = 0, prevPo = 0, holdP = 0, recentPoopT = 0, poopAbove = false, afterT = 0, cheekSp = 0, cheekSq = 0, cheekTSp = 0, cheekTSq = 0, pitchBend = 0, prevG = 0, prevP = 0, prevFg = 0, surfI = 0, bowlBub = false, bowlGasOn = true, camS = 1, camBX = 0, camBY = 0, camFX = 0, camFY = 0, camPanX = 0, camPanY = 0, orifDrag = false, stinkK = 1, stinkLvl = 1, hazeG = 0, hazeB = 0, hazeO = 0, userMode = 0, abE = 0, abOn = false, camTx = 0, camTy = 0, camZT = 1, camPreset = 0, armMode = 0, armF = null, armB = null, fistV = 0, fgS = 0, pgS = 0, swayX = 0, pelvOff = 0, breathT = 3, lastSt = 0, sgPh = 0, sgT = 0, strainAmt = 0, sprayPuffs = [], bowlGas = [], bubbles = [];
+let bellyV = 0.6, bellyVel = 0, legAnk = [0, -12], crown = 0, reactMode = 0, reactKind = 'fan', reactT = 0, reactEl = 0, reactSlap = 0, fartArm = false, gapeV = 0, winkT = 0, peakP = 0, canalR = 0, canalD = 0, valsalva = 0, gasPeak = 0, poopWas = false, gasWas = false, wearMode = 0, undI = 0, sheenK = 0.14, shapeI = 0, goopLvl = 0, messK = 1, growMode = 0, flies = [], goops = [], buttX = 0, buttV = 0, prevSw = 0, prevPo = 0, autoZ = 1, holdP = 0, recentPoopT = 0, poopAbove = false, afterT = 0, cheekSp = 0, cheekSq = 0, cheekTSp = 0, cheekTSq = 0, pitchBend = 0, prevG = 0, prevP = 0, prevFg = 0, surfI = 0, bowlBub = false, bowlGasOn = true, camS = 1, camBX = 0, camBY = 0, camFX = 0, camFY = 0, camPanX = 0, camPanY = 0, orifDrag = false, stinkK = 1, stinkLvl = 1, hazeG = 0, hazeB = 0, hazeO = 0, userMode = 0, abE = 0, abOn = false, camTx = 0, camTy = 0, camZT = 1, camPreset = 0, armMode = 0, armF = null, armB = null, fistV = 0, fgS = 0, pgS = 0, swayX = 0, pelvOff = 0, breathT = 3, lastSt = 0, sgPh = 0, sgT = 0, strainAmt = 0, sprayPuffs = [], bowlGas = [], bubbles = [];
 const pushMult = () => clamp((0.4 + (+forceS.value / 100) * 1.2) * [0.82, 1.35, 1.0][moodI], 0.25, 2);
 function moodFace(P, ev, t) {
   if (!P) P = { e: 1, b: [-6.6, -7], m: 'smile', bl: [0.25, '244,114,182'] };
@@ -658,11 +663,11 @@ function drawEventFace2(ev, t) {
   else if (m === 'pursed') { ctx.fillStyle = dark; ctx.ellipse(12.4, 5.8, 1.5, 1.9, 0, 0, T); ctx.fill(); }
   else if (m === 'grit' || m === 'snarl') { if (m === 'snarl') { ctx.beginPath(); ctx.moveTo(7, 3.6); ctx.quadraticCurveTo(10, 2.6, 14.6, 3.8); ctx.stroke(); ctx.beginPath(); } ctx.fillStyle = '#fff'; ctx.roundRect(7.8, 4.2, 6.4, 3.6, 1.2); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(9.9, 4.2); ctx.lineTo(9.9, 7.8); ctx.moveTo(12, 4.2); ctx.lineTo(12, 7.8); ctx.stroke(); }
   if (P.puff) { ctx.strokeStyle = 'rgba(59,35,22,0.5)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(8, 4.5, 6.2 + Math.sin(t * 5) * 0.5, -0.9, 1.5); ctx.stroke(); }
-  if ((t % 4.3) < 0.14 && P.e !== 'happy' && P.e !== 'calm' && P.e !== 'squeeze' && P.e !== 'swirl') { ctx.fillStyle = '#eab08b'; ctx.fillRect(5.6, -4.6, 7.2, 4.4); ctx.strokeStyle = dark; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(6, -2.4); ctx.lineTo(12, -2.6); ctx.stroke(); }
-  if (P.glare) { ctx.fillStyle = '#eab08b'; ctx.beginPath(); ctx.moveTo(5.4, -5.6); ctx.lineTo(12.6, -5.6); ctx.lineTo(12.6, -1.8); ctx.lineTo(5.4, -4.6); ctx.closePath(); ctx.fill(); ctx.strokeStyle = dark; ctx.lineWidth = 2.1; ctx.beginPath(); ctx.moveTo(5.6, -4.6); ctx.lineTo(12.4, -1.9); ctx.stroke(); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(5.4, P.b[0]); ctx.lineTo(12, P.b[1]); ctx.stroke(); }
+  if ((t % 4.3) < 0.14 && P.e !== 'happy' && P.e !== 'calm' && P.e !== 'squeeze' && P.e !== 'swirl') { ctx.fillStyle = '#f5cba7'; ctx.fillRect(5.6, -4.6, 7.2, 4.4); ctx.strokeStyle = dark; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(6, -2.4); ctx.lineTo(12, -2.6); ctx.stroke(); }
+  if (P.glare) { ctx.fillStyle = '#f5cba7'; ctx.beginPath(); ctx.moveTo(5.4, -5.6); ctx.lineTo(12.6, -5.6); ctx.lineTo(12.6, -1.8); ctx.lineTo(5.4, -4.6); ctx.closePath(); ctx.fill(); ctx.strokeStyle = dark; ctx.lineWidth = 2.1; ctx.beginPath(); ctx.moveTo(5.6, -4.6); ctx.lineTo(12.4, -1.9); ctx.stroke(); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(5.4, P.b[0]); ctx.lineTo(12, P.b[1]); ctx.stroke(); }
   if (P.lash) { ctx.strokeStyle = dark; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(11.8, -2.6); ctx.lineTo(13.6, -4); ctx.moveTo(10.6, -3.4); ctx.lineTo(12, -5.2); ctx.moveTo(9.2, -3.9); ctx.lineTo(10, -5.6); ctx.stroke(); }
   if (P.lips && !['bite', 'parted', 'kiss', 'tongue', 'grin', 'open', 'o'].includes(P.m)) { ctx.strokeStyle = 'rgba(200,70,95,0.55)'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(8.2, 5.8); ctx.quadraticCurveTo(11, 6.8, 13.8, 5.4); ctx.stroke(); }
-  if (P.lid) { ctx.fillStyle = '#eab08b'; ctx.fillRect(5.8, -5.2, 7, 2.3); ctx.strokeStyle = dark; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(5.9, -2.9); ctx.lineTo(12.2, -2.9); ctx.stroke(); }
+  if (P.lid) { ctx.fillStyle = '#f5cba7'; ctx.fillRect(5.8, -5.2, 7, 2.3); ctx.strokeStyle = dark; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(5.9, -2.9); ctx.lineTo(12.2, -2.9); ctx.stroke(); }
   if (false) { ctx.strokeStyle = 'rgba(220,38,38,0.85)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(7, -11.4); ctx.lineTo(8.6, -9.6); ctx.lineTo(10.4, -11.4); ctx.stroke(); }
   if (P.sw) { ctx.fillStyle = 'rgba(125,211,252,0.9)'; ctx.beginPath(); ctx.arc(1.5, -6 + ((t * 15) % 10), 1.5, 0, T); ctx.fill(); }
   if (P.tear) { ctx.fillStyle = 'rgba(125,211,252,0.9)'; ctx.beginPath(); ctx.arc(10.2, 0 + ((t * 9) % 9), 1.4, 0, T); ctx.fill(); } ctx.restore();
@@ -830,7 +835,7 @@ function getOrificeMetrics(poop = +poopS.value / 100, gas = +gasS.value / 100, t
   const openR = 4.6 + Math.max(0, poop - 0.1) * 8 * vScale + hardStretch + peekAmount * 3.4 * Math.min(vScale, 1.4) + gas * 3.6 * getGasVol() + gasHold * 3.4 * getGasVol() + (activeLog ? 2.8 : 0) + cheekSp * 6 - cheekSq * 2.2 - tightV() * 2.4 + gapeV * 7 + Math.sin(performance.now() * 0.018) * gapeV * 1.6 * clamp(winkT / 3, 0, 1);
   const pulse = (poop > 0.02 || gas > 0.02 || peekAmount > 0.02 || gasHold > 0.02) ? Math.sin(t * (26 + gas * 50)) * (0.8 + gas * 2.4) : 0;
   const oR = raw ? openR : 4.6 + 8.5 * Math.tanh((openR - 4.6) / 8.5), pp = pulse + (raw ? 0 : strainAmt * (1.2 + Math.sin(t * 15) * 1.4));
-  return { rx: Math.max(3.6, (oR + pp) * 0.8), ry: Math.max(4.8, (oR + pp) * 1.2) };
+  const og = 1 + (gF() - 1) * 0.45; return { rx: Math.max(3.6, (oR + pp) * 0.8) * og, ry: Math.max(4.8, (oR + pp) * 1.2) * og };
 }
 
 function syncStatus() {
@@ -855,11 +860,11 @@ function ik(ax, ay, tx, ty, L1, L2, bend = -1) {
 function getRig() { const r = getRigBase(), s = isOnToilet() ? 0 : swayX; return { ...r, hx: r.hx + s }; }
 function getRigBase() {
   const sz = +sizeS.value / 100, b = sp.bend, pObj = POSES[poseI], onToilet = pObj.mode === 'toilet', isQuad = pObj.mode === 'quad', lockDamp = isImmobilized() ? 0.35 : 1.0;
-  const sitRatio = Math.min(1, sp.lift / 85), hipR = 62 + sz * 24;
+  const sitRatio = Math.min(1, sp.lift / 85), hipR = (62 + sz * 48) * gF(), hyLift = (gF() - 1) * (62 + sz * 24) * 0.78;
   const weightSink = (bare || sp.lift > 1 || onToilet || isQuad) ? 0 : Math.min(2.2, sagVisual) * 6.5 + sz * 5;
   const hx = clamp(onToilet ? (-74 + sp.gx * 0.5 + sp.holdX * 0.25 - b * 2 * lockDamp) : (cur.hipX + sp.gx + sp.holdX - sitRatio * 10 - sz * 6 - b * (isQuad ? 4 : 12) * (1 - sitRatio * 0.5) * lockDamp), -92, 12);
-  const hy = clamp(onToilet ? (-83 - hipR * 0.52 + sp.gy * 0.4 + Math.min(8, sp.holdY * 0.25) + b * 2 * lockDamp) : (cur.hipY + sp.gy + sp.holdY + weightSink + b * (isQuad ? 4 : 14) * (1 - sitRatio * 0.6) * lockDamp - sp.lift), -155, -64);
-  const thighL = 68 + sz * 7, shinL = 66 + sz * 5;
+  const hy = clamp(onToilet ? (-83 - hipR * 0.52 + sp.gy * 0.4 + Math.min(8, sp.holdY * 0.25) + b * 2 * lockDamp) : (cur.hipY + sp.gy + sp.holdY + weightSink + b * (isQuad ? 4 : 14) * (1 - sitRatio * 0.6) * lockDamp - sp.lift - hyLift), -155 - hyLift, -64);
+  const thighL = (68 + sz * 7) * legF(), shinL = (66 + sz * 5) * legF();
 
   if (onToilet) {
     const kx = hx + 62 + sz * 5, ky = -105 - sz * 4;
@@ -873,7 +878,7 @@ function getRigBase() {
 
 function orificePos() {
   if (isOnToilet() && hasToilet) return { x: anchorX - 78 * scale, y: floorY - 78 * scale };
-  const r = getRig(), hipR = 62 + (+sizeS.value / 100) * 24, rot = pelvBase() + sp.bend * 0.14 + pelvOff, ox = oriLocal(hipR)[0], oy = oriLocal(hipR)[1];
+  const r = getRig(), hipR = (62 + (+sizeS.value / 100) * 48) * gF(), rot = pelvBase() + sp.bend * 0.14 + pelvOff, ox = oriLocal(hipR)[0], oy = oriLocal(hipR)[1];
   return { x: anchorX + (r.hx + ox * Math.cos(rot) - oy * Math.sin(rot)) * scale, y: Math.min(floorY - 8, floorY + (r.hy + ox * Math.sin(rot) + oy * Math.cos(rot)) * scale) };
 }
 
@@ -893,7 +898,7 @@ vp.addEventListener('pointerdown', e => {
   if (hasToilet && Math.hypot(e.clientX - (anchorX - 126 * scale), e.clientY - (floorY - 142 * scale)) < 42 * scale) { triggerFlush(); return; }
   if (bare) { const op = orificePos(); if (Math.hypot(e.clientX - op.x, e.clientY - op.y) < 38 * scale) { orifDrag = true; return; } }
   if (!bare && bagPos && Math.hypot(e.clientX - bagPos.x, e.clientY - bagPos.y) < bagPos.r) { patBag(); return; }
-  { const rg = getRig(), hrr = 62 + (+sizeS.value / 100) * 24; if (Math.hypot(e.clientX - (anchorX + rg.hx * scale), e.clientY - (floorY + rg.hy * scale)) < hrr * scale * 1.05 && e.clientX < anchorX + rg.hx * scale) { sp.gvy += 5; sp.gvx -= 3; sp.bagJig = 0.9; buttV += 1.2; SFX.blip(110, 60, 0.08, 0.08); } }
+  { const rg = getRig(), hrr = (62 + (+sizeS.value / 100) * 24) * gF(); if (Math.hypot(e.clientX - (anchorX + rg.hx * scale), e.clientY - (floorY + rg.hy * scale)) < hrr * scale * 1.05 && e.clientX < anchorX + rg.hx * scale) { sp.gvy += 5; sp.gvx -= 3; sp.bagJig = 0.9; buttV += 1.2; SFX.blip(110, 60, 0.08, 0.08); } }
   const r = getRig(), dx = e.clientX - (anchorX + r.hx * scale), damp = isImmobilized() ? 0.18 : 0.75;
   if (dx > 0) {
     sp.bv += 10 * damp; gurgleT = 1; SFX.gurgle();
@@ -1044,6 +1049,11 @@ function drawLimbBase(ax, ay, rA, jx, jy, rJ, ex, ey, rE, fill, isLatex = false)
   const g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, 'rgba(70,30,30,0.20)'); g.addColorStop(0.42, 'rgba(70,30,30,0)'); g.addColorStop(0.8, `rgba(255,255,255,${sheenK})`); g.addColorStop(1, 'rgba(70,30,30,0.07)');
   ctx.fillStyle = g; ctx.fillRect(x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4);
   if (!noisePat) noisePat = ctx.createPattern(noiseCv, 'repeat'); ctx.globalAlpha = 0.06; ctx.fillStyle = noisePat; ctx.fillRect(x0 - 2, y0 - 2, x1 - x0 + 4, y1 - y0 + 4); ctx.globalAlpha = 1;
+  // subsurface scatter / ambient occlusion: warm darkening hugging the silhouette
+  ctx.strokeStyle = 'rgba(140,50,45,0.20)'; ctx.lineWidth = Math.max(6, Math.min(rA, rJ) * 0.35); ctx.lineJoin = 'round'; ctx.stroke();
+  // specular sheen riding the lit side of the form (soft, blurred)
+  ctx.shadowColor = 'rgba(255,245,235,0.5)'; ctx.shadowBlur = 10; ctx.strokeStyle = `rgba(255,246,238,${0.16 + sheenK})`; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(2.5, Math.min(rA, rJ) * 0.14);
+  ctx.beginPath(); for (let i = 0; i <= N; i++) { const an = tan(i) + PI / 2, nx = Math.cos(an), ny = Math.sin(an), sg = (nx * 0.6 - ny * 0.8) >= 0 ? 1 : -1, rr = P[i][2] * 0.58; const px = P[i][0] + nx * sg * rr, py = P[i][1] + ny * sg * rr; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
   ctx.restore();
   ctx.strokeStyle = 'rgba(60,25,25,0.10)'; ctx.lineWidth = 1.2; ctx.stroke();
   if (isLatex) { ctx.strokeStyle = 'rgba(255,255,255,0.34)'; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(2.2, rJ * 0.18); ctx.beginPath(); ctx.moveTo(ax + 4, ay - rA * 0.5); ctx.quadraticCurveTo(jx + 6, jy - rJ * 0.55, ex + 3, ey - rE * 0.45); ctx.stroke(); }
@@ -1372,7 +1382,7 @@ function faceExtras(t, strain, disc) {
   const ph = t % 4.6, blink = ph < 0.16 ? Math.sin(ph / 0.16 * Math.PI) : 0;
   const lid = Math.max(blink, 0.12 + sens * 0.4);
   const ly = -4.2 + 0.2 + lid * 4;
-  ctx.fillStyle = '#eab08b'; ctx.fillRect(5.4, -4.2, 7.4, 0.2 + lid * 4);
+  ctx.fillStyle = '#f5cba7'; ctx.fillRect(5.4, -4.2, 7.4, 0.2 + lid * 4);
   ctx.strokeStyle = '#3b2316'; ctx.lineCap = 'round'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(5.6, ly); ctx.lineTo(12, ly - 0.3); ctx.stroke();
   ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(11.6, ly - 0.3); ctx.lineTo(13.4, ly - 1.8); ctx.moveTo(10.6, ly - 0.2); ctx.lineTo(12.2, ly - 2.2); ctx.moveTo(9.4, ly - 0.1); ctx.lineTo(10.6, ly - 2); ctx.stroke();
@@ -1455,13 +1465,14 @@ function drawFaceBase(moodI, v, discomfort, strain, t) {
 
 function drawCharacter(t, gas, poop, wet, shart, bloat) {
   ctx.save(); ctx.translate(anchorX, floorY); ctx.scale(scale, scale);
+  ctx.beginPath(); ctx.rect(-6000, -6000, 12000, 6004); ctx.clip();
   const out = OUTFITS[outI], szRaw = +sizeS.value / 100, sz = growMode ? 0.2 : szRaw, strain = Math.min(1, gas * 0.65 + poop * 0.95), rig = getRig();
   const em = bare ? 0 : Math.min(getMaxMass(), sagVisual);
   const discomfort = Math.min(1, sz * 0.85 + (em / getMaxMass()) * 0.78 + bloat * 0.28 + wetSoak * 0.28 + peekAmount * 0.3);
   const moodPitch = moodI === 2 ? (-0.12 - discomfort * 0.05) : moodI === 0 ? (0.06 + discomfort * 0.14) : (0.04 + strain * 0.1);
   const onToilet = isOnToilet(), isQuad = rig.isQuad;
   const spA = cur.sp + sp.bend * (poseI === 3 ? 0.16 : isQuad ? 0.08 : 0.22) + strain * 0.05 - rig.sitRatio * 0.08 + moodPitch * (isQuad ? 0.15 : 0.35) + crumbleV * 0.3 + Math.sin(t * 9) * crumbleV * 0.035 + Math.sin(t * 0.8 + 1) * 0.02 + (moodI === 2 ? -0.05 : moodI === 0 ? 0.07 : moodI === 1 ? -0.025 : 0);
-  const hx = rig.hx, hy = rig.hy + strain * (onToilet ? 0.8 : 2.5), torsoLen = 96 + sz * 6 + Math.sin(t * (1.6 + strain * 3)) * (1.6 + strain);
+  const hx = rig.hx, hy = rig.hy + strain * (onToilet ? 0.8 : 2.5), torsoLen = 100 + sz * 6.5 + Math.sin(t * (1.6 + strain * 3)) * (1.6 + strain);
   const sx = hx + Math.sin(spA) * torsoLen, sy = hy - Math.cos(spA) * torsoLen;
 
   const handReachX = isQuad ? sx + 8 : (onToilet || rig.sitRatio > 0.5) ? rig.fl.jx - 14 : hx + 16 + sz * 15 + sp.bend * 16;
@@ -1476,17 +1487,22 @@ function drawCharacter(t, gas, poop, wet, shart, bloat) {
   const fa = ik(sx, sy, handReachX, handReachY, 44 + sz * 5, 42 + sz * 4, armBend);
   const ba = ik(sx + 5, sy + 2, handReachX + (isQuad ? 10 : -6), handReachY - 2, 44 + sz * 5, 42 + sz * 4, armBend);
 
-  const hipR = 62 + szRaw * 24, kneeR = 46 + sz * 15, calfR = 20 + sz * 5.5, qk = Math.sin(t * 38) * (gas * 0.035 + poop * 0.025) * (1 + undV()) * (0.6 + 1.4 * jigV()) + buttX, hs = Math.sin(t * 1.3) * 2.5 + sp.gx * 0.3;
-  drawLimb(hx + 7, hy - 3, hipR * 0.91, rig.bl.jx, rig.bl.jy, kneeR * 0.92, rig.bl.ex, rig.bl.ey, calfR * 0.95, wearMode >= 1 ? '#d99b76' : out.b2, wearMode === 0 && out.latex);
-  drawLimb(sx + 5, sy + 2, 9 + sz * 3.8, ba.jx, ba.jy, 7 + sz * 3.0, ba.ex, ba.ey, 5 + sz * 1.6, '#d99b76');
+  const hipR = (62 + szRaw * 48) * gF(), kneeR = (46 + sz * 30) * (1 + (gF() - 1) * 0.7), calfR = (20 + sz * 11) * (1 + (gF() - 1) * 0.4), qk = Math.sin(t * 38) * (gas * 0.035 + poop * 0.025) * (1 + undV()) * (0.6 + 1.4 * jigV()) + buttX, hs = Math.sin(t * 1.3) * 2.5 + sp.gx * 0.3;
+  drawLimb(hx + 7, hy - 3, hipR * 0.91, rig.bl.jx, rig.bl.jy, kneeR * 0.92, rig.bl.ex, rig.bl.ey, calfR * 0.95, bare ? '#e8b396' : out.b2, wearMode === 0 && out.latex);
+  drawLimb(sx + 5, sy + 2, 9 + sz * 3.8, ba.jx, ba.jy, 7 + sz * 3.0, ba.ex, ba.ey, 5 + sz * 1.6, '#e8b396');
 
   ctx.save(); ctx.translate(hx, hy); ctx.rotate(spA);
-  const upperBack = -13 - sz * 5, chestW = 13 + sz * 6.5, bustOut = 36 + sz * 15, underBustX = 20 + sz * 9;
+  const upperBack = -13 - sz * 5, chestW = 15 + sz * 7.5, bustOut = 36 + sz * 15, underBustX = 20 + sz * 9;
   const peristalsis = (false && (gurgleT > 0.05 || strain > 0.15)) ? Math.sin(t * 7.5) * (3.5 + bloat * 4.5) : 0;
   const bv = 0.06, bellyFwd = 2 + sp.bb * 0.3, bellyDrop = 0;
 
-  ctx.fillStyle = '#eab08b'; ctx.beginPath();
-  ctx.moveTo(-hipR * 0.76, 16);
+  const torsoGrad = ctx.createLinearGradient(-Math.min(hipR, 100) * 0.76, -torsoLen - 6, chestW, -torsoLen + 40);
+  torsoGrad.addColorStop(0, '#e8b396');
+  torsoGrad.addColorStop(0.3, '#f5cba7');
+  torsoGrad.addColorStop(0.7, '#f5cba7');
+  torsoGrad.addColorStop(1, '#e8b396');
+  ctx.fillStyle = torsoGrad; ctx.beginPath();
+  ctx.moveTo(-Math.min(hipR, 100) * 0.76, 16);
   ctx.bezierCurveTo(-14 - sz * 6, -24, upperBack - 1, -58, -9 - sz * 3, -torsoLen - 6);
   ctx.lineTo(chestW, -torsoLen - 6);
   ctx.bezierCurveTo(30 + sz * 10, -torsoLen + 6, bustOut, -torsoLen + 26, underBustX, -torsoLen + 40);
@@ -1522,7 +1538,7 @@ function drawCharacter(t, gas, poop, wet, shart, bloat) {
     ctx.beginPath(); ctx.moveTo(22 + sz * 7, -torsoLen + 8); ctx.quadraticCurveTo(bustOut - 3, -torsoLen + 24, underBustX - 3, -torsoLen + 36); ctx.stroke();
   }
 
-  ctx.fillStyle = '#eab08b'; ctx.beginPath(); ctx.roundRect(-3.5 - sz * 1.5, -torsoLen - 25, 12.5 + sz * 3, 20, 5); ctx.fill();
+  ctx.fillStyle = '#f5cba7'; ctx.beginPath(); ctx.roundRect(-3.5 - sz * 1.5, -torsoLen - 25, 12.5 + sz * 3, 20, 5); ctx.fill();
   ctx.save(); ctx.translate(4, -torsoLen - 39);
   ctx.rotate(-spA * (isQuad ? 0.92 : 0.82) + moodPitch + Math.sin(t * 0.7) * 0.03);
   ctx.beginPath(); ctx.arc(0, 0, 16.5 + sz * 0.8, 0, Math.PI * 2); ctx.fill();
@@ -1531,29 +1547,24 @@ function drawCharacter(t, gas, poop, wet, shart, bloat) {
   ctx.fillStyle = '#1e293b';
   ctx.beginPath(); ctx.arc(-2.4, -1.4, 17.4 + sz * 0.8, Math.PI * 0.55, Math.PI * 1.85); ctx.bezierCurveTo(8.5, -18.5, -13, -17, -17.4, 3.3); ctx.fill();
   ctx.beginPath(); ctx.moveTo(-15.5, -7.5); ctx.bezierCurveTo(-34 - hs, -12, -37 - hs * 1.3, 17, -27 - hs * 1.8, 37); ctx.bezierCurveTo(-19.5, 21, -18.5, 3.3, -14.8, -1.4); ctx.fill();
+  ctx.strokeStyle = 'rgba(150,175,220,0.28)'; ctx.lineWidth = 0.9; for (let k = 0; k < 7; k++) { ctx.beginPath(); ctx.moveTo(-14 - k * 2.3, -6 + k * 1.4); ctx.quadraticCurveTo(-22 - k * 2.7 - hs * 0.5, 8 + k * 3, -23 - k * 2.1 - hs, 26 + k * 1.4); ctx.stroke(); }
   ctx.restore(); ctx.restore();
 
   const rot = pelvBase() + sp.bend * 0.14 + pelvOff, slip = bare ? 0 : Math.min(34, 12 + em * 8.5 * out.str + wetSoak * 4 + sz * 4);
-  if (!bare) { legAnk = [rig.fl.ex, rig.fl.ey]; drawPantsSag(hx, hy, hipR, rig.fl.jx, rig.fl.jy, slip, em, stain, wetSoak, wearMode === 1 ? UND[undI].c : out.b1, rot, wearMode === 0 && out.latex); }
+  if (!bare) { legAnk = [rig.fl.ex, rig.fl.ey]; drawPantsSag(hx, hy, hipR, rig.fl.jx, rig.fl.jy, slip, em, stain, wetSoak, out.b1, rot, wearMode === 0 && out.latex); }
   
-  drawLimb(hx, hy, hipR * (1 + qk), rig.fl.jx, rig.fl.jy, kneeR, rig.fl.ex, rig.fl.ey, calfR, wearMode >= 1 ? '#eab08b' : out.b1, wearMode === 0 && out.latex);
+  drawLimb(hx, hy, hipR * (1 + qk), rig.fl.jx, rig.fl.jy, kneeR, rig.fl.ex, rig.fl.ey, calfR, bare ? '#f5cba7' : out.b1, wearMode === 0 && out.latex);
   ctx.save(); const hg = ctx.createRadialGradient(hx - hipR * 0.25, hy - hipR * 0.15, 2, hx - hipR * 0.25, hy - hipR * 0.15, hipR * 0.55); hg.addColorStop(0, `rgba(255,255,255,${out.latex && !bare ? 0.26 : 0.17})`); hg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(hx, hy, hipR * 0.98, 0, 6.3); ctx.fill(); if (bare) { const fg = ctx.createRadialGradient(hx - hipR * 0.1, hy + hipR * 0.1, 2, hx - hipR * 0.1, hy + hipR * 0.1, hipR * 0.6); fg.addColorStop(0, `rgba(244,114,182,${0.1 + strain * 0.18})`); fg.addColorStop(1, 'rgba(244,114,182,0)'); ctx.fillStyle = fg; ctx.fill(); } ctx.restore();
   ctx.save(); ctx.strokeStyle = 'rgba(100,50,45,0.16)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(hx, hy, hipR * 0.8, 1.95, 2.65); ctx.stroke(); ctx.restore();
-  if (wearMode === 1) { const R = hipR; ctx.fillStyle = UND[undI].c; ctx.beginPath(); ctx.moveTo(hx - 0.92 * R, hy - 0.3 * R); ctx.bezierCurveTo(hx - 1.12 * R, hy + 0.2 * R, hx - 0.95 * R, hy + 0.75 * R, hx - 0.45 * R, hy + 0.9 * R); ctx.quadraticCurveTo(hx - 0.05 * R, hy + 0.7 * R, hx + 0.35 * R, hy + 0.45 * R); ctx.lineTo(hx + 0.62 * R, hy - 0.28 * R); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 1.4; ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(hx - 0.92 * R, hy - 0.3 * R); ctx.lineTo(hx + 0.62 * R, hy - 0.28 * R); ctx.stroke(); }
-  if (wearMode === 2) { const band = (jx, jy, ax, ay, rr) => { const a = Math.atan2(jy - ay, jx - ax); ctx.save(); ctx.translate(ax + (jx - ax) * 0.55, ay + (jy - ay) * 0.55); ctx.rotate(a); ctx.fillStyle = UND[undI].c; ctx.beginPath(); ctx.roundRect(-7, -rr - 3, 14, rr * 2 + 6, 5); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fillRect(-7, -rr - 3, 3, rr * 2 + 6); ctx.restore(); }; band(rig.bl.jx, rig.bl.jy, hx + 7, hy - 3, (hipR * 0.91 + kneeR * 0.92) * 0.48); band(rig.fl.jx, rig.fl.jy, hx, hy, (hipR + kneeR) * 0.5); }
-
-  if (!bare && (wetSoak > 0.01 || stain > 0.01)) { drawStains(hx, hy, hipR, out); }
-  if (false) {
-    ctx.fillStyle = out.latex ? `rgba(92,52,18,${Math.min(0.65, Math.max(wetSoak * 0.65, stain * 0.52))})` : `rgba(69,36,12,${Math.min(0.86, Math.max(wetSoak * 0.86, stain * 0.74))})`;
-    ctx.beginPath(); ctx.ellipse(hx - hipR * 0.25, hy + hipR * 0.3, hipR * (0.58 + wetSoak * 0.38), hipR * (0.52 + wetSoak * 0.38), -0.25, 0, Math.PI * 2); ctx.fill();
-  }
+  { const e0 = ehV(); ctx.save(); ctx.fillStyle = 'rgba(120,60,50,0.12)'; for (const [dx, dy, r] of [[-0.78, -0.42, 3.6], [-0.56, -0.6, 3.2]]) { ctx.beginPath(); ctx.arc(hx + dx * hipR, hy + dy * hipR, r * (1 + e0), 0, 6.3); ctx.fill(); }
+    if (e0 > 0.3) { ctx.strokeStyle = `rgba(255,205,195,${0.32 * e0})`; ctx.lineWidth = 1; ctx.lineCap = 'round'; for (let k = 0; k < 14; k++) { const a = 2.6 + k * 0.07 + (k % 3) * 0.02, r0 = hipR * (0.52 + (k % 4) * 0.07), r1 = r0 + hipR * (0.16 + (k % 3) * 0.05); ctx.beginPath(); ctx.moveTo(hx + Math.cos(a) * r0, hy + Math.sin(a) * r0); ctx.quadraticCurveTo(hx + Math.cos(a + 0.05) * (r0 + r1) / 2, hy + Math.sin(a + 0.05) * (r0 + r1) / 2, hx + Math.cos(a + 0.02) * r1, hy + Math.sin(a + 0.02) * r1); ctx.stroke(); } } ctx.restore(); }
 
   ctx.save(); ctx.translate(hx, hy); ctx.rotate(rot);
   if (bare && !onToilet) {
     if (orificeResidue > 0.25) { const [sxo, syo] = oriLocal(hipR); ctx.lineCap = 'round'; for (let k = 0; k < 3; k++) { ctx.strokeStyle = `rgba(78,42,16,${0.5 * orificeResidue})`; ctx.lineWidth = 2.6 - k * 0.4; ctx.beginPath(); ctx.moveTo(sxo + (k - 1) * 5, syo + 3); ctx.quadraticCurveTo(sxo + (k - 1) * 6 + 5, syo + 14 + k * 4, sxo + 6 + k * 5, syo + 26 + k * 14 * orificeResidue); ctx.stroke(); ctx.strokeStyle = `rgba(255,255,255,${0.12 * orificeResidue})`; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(sxo + (k - 1) * 5 - 1, syo + 4); ctx.lineTo(sxo + 5 + k * 5, syo + 22 + k * 12 * orificeResidue); ctx.stroke(); } }
     drawOrificeBack(oriLocal(hipR)[0], oriLocal(hipR)[1], poop, gas, wet, shart, orificeResidue, peekAmount, gasHold, t);
   } else if (!bare) {
-    ctx.fillStyle = '#eab08b'; ctx.beginPath();
+    ctx.fillStyle = '#f5cba7'; ctx.beginPath();
     ctx.moveTo(-hipR * 0.99, 6); ctx.arc(0, 0, hipR + 0.5, Math.PI * 0.94, Math.PI * 2.04);
     ctx.quadraticCurveTo(10, -hipR * 0.36 + slip, -hipR * 0.94, -4 + slip * 0.95); ctx.closePath(); ctx.fill();
   }
@@ -1565,7 +1576,7 @@ function drawCharacter(t, gas, poop, wet, shart, bloat) {
       ctx.fillStyle = isB ? '#334155' : '#1e293b'; ctx.beginPath(); ctx.roundRect(sx0 - 14, sy0 - 3, 50, 14, [4, 9, 6, 3]); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(sx0 - 13, sy0 + 8, 48, 2.2);
     }
   }
-  drawLimb(sx, sy, 9.5 + sz * 4.0, fa.jx, fa.jy, 7 + sz * 3.2, fa.ex, fa.ey, 5 + sz * 1.8, '#eab08b');
+  drawLimb(sx, sy, 9.5 + sz * 4.0, fa.jx, fa.jy, 7 + sz * 3.2, fa.ex, fa.ey, 5 + sz * 1.8, '#f5cba7');
   ctx.restore();
   return orificePos();
 }
@@ -1692,7 +1703,7 @@ function stepExtrude(poop, gas, wet, shart, ox, oy, dir) {
       if (cInfo.stage <= 1 && lumps.length < 70 && Math.random() < (shapeI === 2 ? 0.95 : 0.35)) lumps.push({ x: ox, y: oy, vx: Math.cos(sA) * s2, vy: Math.sin(sA) * s2, r: 2.4 + Math.random() * 3 * (0.5 + relPoop), rot: Math.random() * 6.3, vrot: (Math.random() - 0.5) * 0.4, c: cInfo.color, hit: false, inBowl: onBowl, age: 0, a: 1 });
       else if (drops.length < 300) drops.push({ x: ox, y: oy, vx: Math.cos(sA) * s2, vy: Math.sin(sA) * s2, r: 2 + Math.random() * 3.2, c: cInfo.splatCol }); } }
     return; }
-  const rawTh = (cInfo.stage === 0 ? 12.8 : cInfo.stage === 1 ? 11.2 : 8.5) * (0.9 + relPoop * 0.34) * vScale;
+  const rawTh = (cInfo.stage === 0 ? 14.8 : cInfo.stage === 1 ? 13.2 : 10.5) * (0.95 + relPoop * 0.44) * vScale * (1 + (gF() - 1) * 0.5);
   const th = onBowl ? Math.min(rawTh, 10.2 * scale) : Math.min(rawTh, maxR), rl = onBowl ? 4.4 * scale : 5.6;
   const maxLen = onBowl ? 40 : 90;
   const rootX = ox + Math.cos(pa + Math.PI) * 3.2, rootY = oy + Math.sin(pa + Math.PI) * 3.2;
@@ -1700,7 +1711,7 @@ function stepExtrude(poop, gas, wet, shart, ox, oy, dir) {
   if (!activeLog || activeLog.n.length >= maxLen) {
     cutLog(); if (logs.length > 42) logs.shift();
     const vx0 = Math.cos(pa) * spd * (0.45 + force * 0.9), vy0 = Math.sin(pa) * spd * (0.45 + force * 0.9);
-    activeLog = { n: [{ x: rootX, y: rootY, ox: rootX, oy: rootY, r: th * 0.5 }, { x: ox + Math.cos(pa) * rl, y: oy + Math.sin(pa) * rl, ox: ox + Math.cos(pa) * rl - vx0, oy: oy + Math.sin(pa) * rl - vy0, r: th * 0.55 }], rl, att: true, hit: false, age: 0, a: 1, c: cInfo.color, inBowl: onBowl, solid: cInfo.stage <= 1, rockHard: cInfo.stage === 0 };
+    activeLog = { n: [{ x: rootX, y: rootY, ox: rootX, oy: rootY, r: th * 0.6 }, { x: ox + Math.cos(pa) * rl, y: oy + Math.sin(pa) * rl, ox: ox + Math.cos(pa) * rl - vx0, oy: oy + Math.sin(pa) * rl - vy0, r: th * 0.75 }], rl, att: true, hit: false, age: 0, a: 1, c: cInfo.color, inBowl: onBowl, solid: cInfo.stage <= 1, rockHard: cInfo.stage === 0 };
     logs.push(activeLog); stepCnt = 0;
   }
   activeLog.n[0].x = activeLog.n[0].ox = rootX; activeLog.n[0].y = activeLog.n[0].oy = rootY;
@@ -1716,7 +1727,7 @@ function stepExtrude(poop, gas, wet, shart, ox, oy, dir) {
   if (sgf > 0.2 && ++stepCnt >= Math.max(1, Math.round((10 - relPoop * 5 - force * 5.5) / ((0.72 + vScale * 0.35) * spdMult * sgf)))) {
     stepCnt = 0;
     const cw = shapeI === 1 ? Math.sin(activeLog.n.length * 0.75) * 7 : 0, sx = ox + Math.cos(pa) * rl * 0.65 - Math.sin(pa) * cw, sy = oy + Math.sin(pa) * rl * 0.65 + Math.cos(pa) * cw;
-    activeLog.n.splice(1, 0, { x: sx, y: sy, ox: sx - Math.cos(pa) * spd * (0.32 + force * 0.88), oy: sy - Math.sin(pa) * spd * (0.32 + force * 0.88), ...(q => ({ tr: q * (1 + (pStyle.tex === 2 ? (Math.random() - 0.5) * 0.4 : 0)), r: q * 0.6 }))(Math.min(maxR, th * (0.35 + 0.8 * Math.min(1, relPoop * 1.6) + Math.sin(activeLog.n.length * 0.9) * 0.08 + Math.random() * 0.1))) });
+    activeLog.n.splice(1, 0, { x: sx, y: sy, ox: sx - Math.cos(pa) * spd * (0.32 + force * 0.88), oy: sy - Math.sin(pa) * spd * (0.32 + force * 0.88), ...(q => ({ tr: q * (1 + (pStyle.tex === 2 ? (Math.random() - 0.5) * 0.3 : 0)), r: q * 0.7 }))(Math.min(maxR, th * (0.45 + 0.7 * Math.min(1, relPoop * 1.8) + Math.sin(activeLog.n.length * 0.9) * 0.05 + Math.random() * 0.08))) });
   }
 }
 
@@ -1796,7 +1807,7 @@ function loop(now) {
   const dt = clamp((now - prevT) * 0.001, 0.001, 0.05); prevT = now;
   const t = now * 0.001, { width: w, height: h } = vp.getBoundingClientRect();
   { const P = CAMS[camPreset], fx = anchorX + P.f[0] * scale, fy = floorY + P.f[1] * scale, cx = (P.c ? w * 0.5 : fx) + camPanX, cy = (P.c ? floorY * 0.5 : fy) + camPanY, e = Math.min(1, dt * 4.5);
-    camS = camZT; camBX = cx - camPanX; camBY = cy - camPanY; camFX = fx; camFY = fy; camTx = cx - fx * camS; camTy = cy - fy * camS; }
+    autoZ += (Math.max(0.28, 1 / (1 + (gF() - 1) * 0.62)) - autoZ) * 0.06; camS = camZT * autoZ; camBX = cx - camPanX; camBY = cy - camPanY; camFX = fx; camFY = fy; camTx = cx - fx * camS; camTy = cy - fy * camS; }
   const tp = POSES[poseI], locked = isImmobilized(), k = Math.min(1, dt * 7 * (bare ? 0.8 : 0.65));
 
   if ((exprTimer -= dt) <= 0) { exprVar = (exprVar + 1 + Math.floor(Math.random() * 2)) % 3; exprTimer = 1.6 + Math.random() * 2.4; }
@@ -1839,10 +1850,10 @@ function loop(now) {
   SFX.update(gas, poop * (poop > POOP_TH ? 0.75 + 0.25 * pulseNow : 1), wet, shart, tens, t, bare, bloat, isOnToilet() && hasToilet, spdNorm); if (SFX.mode === 1) SFX.gross(gas, shart, poop, wet); { const dgs = fgS - prevFg; prevFg = fgS; if (dgs > 0.06 - explV() * 0.03 && fgS > 0.55 - explV() * 0.2) SFX.blast(fgS * (0.5 + explV())); }
   sagVisual = bare ? 0 : sagVisual + (bagMass - sagVisual) * Math.min(1, dt * 1.4);
   sp.bend += (Math.min(1, gas * 0.28 + Math.pow(poop, 0.85) * 0.8) - sp.bend) * Math.min(1, dt * 5);
-  swayX = Math.sin(t * 0.8) * (moodI === 0 ? 2 : 4) + (moodI === 0 ? Math.sin(t * 31) * 0.6 : 0); sheenK = 0.13 + sp.bend * 0.16; pelvOff = Math.sin(t * (1.6 + undV() * 1.6)) * (0.03 + sp.bend * 0.05) * (1 + undV() * 2) * (moodI === 2 ? 2 : 1);
+  swayX = Math.sin(t * 0.8) * (moodI === 0 ? 2 : 4) + (moodI === 0 ? Math.sin(t * 31) * 0.6 : 0); sheenK = 0.13 + sp.bend * 0.16 + ehV() * 0.12; pelvOff = Math.sin(t * (1.6 + undV() * 1.6)) * (0.03 + sp.bend * 0.05) * (1 + undV() * 2) * (moodI === 2 ? 2 : 1);
   { const dsw = swayX - prevSw, dpo = pelvOff - prevPo; prevSw = swayX; prevPo = pelvOff; const J = jigV(); buttV += (dsw * 6 + dpo * 60) * J * 60 * dt; buttV += (-420 * buttX - 7 * buttV) * dt; buttX = clamp(buttX + buttV * dt, -0.12, 0.12); }
 
-  const emNow = bare ? 0 : Math.min(getMaxMass(), sagVisual), hipRNow = 62 + sz * 24;
+  const emNow = bare ? 0 : Math.min(getMaxMass(), sagVisual), hipRNow = (62 + sz * 24) * gF();
   const sagNow = Math.pow(emNow, 0.78) * 145 * OUTFITS[outI].str + wetSoak * 16;
   const hfN = clamp(Math.max(emNow / getMaxMass(), wetSoak * 0.45, stain * 0.3), 0, 1), botN = cur.hipY + sp.holdY + Math.min(2.2, sagVisual) * 6.5 + sz * 5 + hipRNow * (0.7 + 1.0 * hfN);
   const pen = Math.max(0, botN + 3 - 60) * 1.8;
@@ -1949,7 +1960,7 @@ function loop(now) {
   renderLogs(false);
   if (orifDrag) { const oc = orificePos(), pr = 7 * scale; ctx.fillStyle = 'rgba(234,176,139,0.92)'; ctx.strokeStyle = 'rgba(120,60,50,0.4)'; ctx.lineWidth = 1.2; for (const sgn of [-1, 1]) { ctx.beginPath(); ctx.arc(oc.x, oc.y + sgn * (10 + cheekSp * 26) * scale, pr, 0, 6.3); ctx.fill(); ctx.stroke(); } }
   if (bare && !isOnToilet()) {
-    const rigNow = getRig(), hipRNow2 = 62 + sz * 24;
+    const rigNow = getRig(), hipRNow2 = (62 + sz * 24) * gF();
     ctx.save(); ctx.translate(anchorX, floorY); ctx.scale(scale, scale); ctx.translate(rigNow.hx, rigNow.hy); ctx.rotate(pelvBase() + sp.bend * 0.14 + pelvOff);
     drawOrificeFrontRim(oriLocal(hipRNow2)[0], oriLocal(hipRNow2)[1], poop, gas, t); ctx.restore();
   }
@@ -2002,6 +2013,9 @@ function loop(now) {
     ctx.fillStyle = `rgba(${c.col || '132,204,22'},${c.a})`; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(c.x + c.r * 0.55, c.y - c.r * 0.2, c.r * 0.6, 0, 6.3); ctx.fill(); ctx.beginPath(); ctx.arc(c.x - c.r * 0.4, c.y + c.r * 0.35, c.r * 0.5, 0, 6.3); ctx.fill();
   }
   { const vg = ctx.createRadialGradient(anchorX, floorY - 120 * scale, 60, anchorX, floorY - 120 * scale, Math.max(w, h) * 0.75); vg.addColorStop(0, 'rgba(255,200,170,0.1)'); vg.addColorStop(1, 'rgba(90,40,50,0.16)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, w, floorY); }
+  { const dp = canvas.width / w, fy = floorY * camS + camTy, Hh = Math.min(180, fy - 4, h - fy);
+    if (Hh > 10 && fy > 0 && fy < h) { ctx.save(); ctx.setTransform(1, 0, 0, -1, 0, 2 * fy * dp); ctx.globalAlpha = 0.17; ctx.drawImage(canvas, 0, (fy - Hh) * dp, canvas.width, Hh * dp, 0, (fy - Hh) * dp, canvas.width, Hh * dp); ctx.restore(); }
+    ctx.save(); ctx.setTransform(dp, 0, 0, dp, 0, 0); ctx.globalCompositeOperation = 'soft-light'; const kg = ctx.createLinearGradient(0, 0, w, h); kg.addColorStop(0, 'rgba(255,196,140,0.30)'); kg.addColorStop(1, 'rgba(90,120,200,0.22)'); ctx.fillStyle = kg; ctx.fillRect(0, 0, w, h); ctx.restore(); }
   { const hz = (c, a) => { if (a < 0.01) return; const g = ctx.createRadialGradient(w * 0.5, h * 0.45, Math.min(w, h) * 0.15, w * 0.5, h * 0.45, Math.max(w, h) * 0.75); g.addColorStop(0, `rgba(${c},${a * 0.25})`); g.addColorStop(1, `rgba(${c},${a})`); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); };
     ctx.save(); ctx.setTransform(canvas.width / w, 0, 0, canvas.width / w, 0, 0); hz('150,180,30', Math.min(0.55, hazeG * stinkK * 0.5)); hz('110,70,25', Math.min(0.6, hazeB * stinkK * 0.55)); hz('120,110,30', Math.min(0.55, hazeO * stinkK * 0.5)); ctx.restore(); }
   for (let i = sprayPuffs.length - 1; i >= 0; i--) { const s = sprayPuffs[i]; s.x += s.vx; s.y += s.vy; s.vx *= 0.97; s.r += 0.45; s.a -= 0.006; if (s.a <= 0) { sprayPuffs.splice(i, 1); continue; } ctx.fillStyle = `rgba(190,230,255,${s.a * 0.55})`; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.3); ctx.fill(); }
@@ -2015,7 +2029,7 @@ function loop(now) {
 
 [
   [gasS, 'gasOut', 1], [poopS, 'poopOut', 1], [speedS, 'speedOut', 0], [shartS, 'shartOut', 0],
-  [capS, 'capOut', 0], [bloatS, 'bloatOut', 0], [sizeS, 'sizeOut', 0], [wetS, 'wetOut', 0], [forceS, 'forceOut', 0], [fartVolS, 'fartVolOut', 0], [squirtS, 'squirtOut', 0], [undS, 'undOut', 0], [tightS, 'tightOut', 0], [clenchS, 'clenchOut', 0], [volS, 'volOut', 0], [toneS, 'toneOut', 0], [jigS, 'jigOut', 0], [$('snDry'), 'snDryOut', 0], [$('snRip'), 'snRipOut', 0], [$('snSput'), 'snSputOut', 0], [$('snSbd'), 'snSbdOut', 0], [$('snWet'), 'snWetOut', 0], [$('snSqy'), 'snSqyOut', 0], [$('snExp'), 'snExpOut', 0], [$('snDeep'), 'snDeepOut', 0], [$('snPoopy'), 'snPoopyOut', 0]
+  [capS, 'capOut', 0], [bloatS, 'bloatOut', 0], [sizeS, 'sizeOut', 0], [wetS, 'wetOut', 0], [forceS, 'forceOut', 0], [fartVolS, 'fartVolOut', 0], [squirtS, 'squirtOut', 0], [undS, 'undOut', 0], [tightS, 'tightOut', 0], [clenchS, 'clenchOut', 0], [volS, 'volOut', 0], [toneS, 'toneOut', 0], [jigS, 'jigOut', 0], [ehS, 'ehOut', 0], [$('snDry'), 'snDryOut', 0], [$('snRip'), 'snRipOut', 0], [$('snSput'), 'snSputOut', 0], [$('snSbd'), 'snSbdOut', 0], [$('snWet'), 'snWetOut', 0], [$('snSqy'), 'snSqyOut', 0], [$('snExp'), 'snExpOut', 0], [$('snDeep'), 'snDeepOut', 0], [$('snPoopy'), 'snPoopyOut', 0]
 ].forEach(([el, outId, isLever]) => el.addEventListener('input', () => {
   if (isLever) SFX.init();
   $(outId).style.color = '#16a34a'; clearTimeout(el._ft); el._ft = setTimeout(() => { $(outId).style.color = ''; }, 400);
@@ -2035,8 +2049,8 @@ const CAMS = [{ n: 'Full', f: [-40, -110], z: 1, c: 0 }, { n: 'Butt', f: [-72, -
 
 
 
-function zoomAt(mx, my, s2, dx, dy) { const r = s2 / camS, t2x = mx - (mx - camTx) * r + dx, t2y = my - (my - camTy) * r + dy; camZT = s2; camPanX = t2x - camBX + camFX * s2; camPanY = t2y - camBY + camFY * s2; }
-vp.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, clamp(camS * (e.deltaY < 0 ? 1.12 : 0.89), 0.7, 4), 0, 0); }, { passive: false });
+function zoomAt(mx, my, s2, dx, dy) { const r = s2 / camS, t2x = mx - (mx - camTx) * r + dx, t2y = my - (my - camTy) * r + dy; camZT = s2 / autoZ; camPanX = t2x - camBX + camFX * s2; camPanY = t2y - camBY + camFY * s2; }
+vp.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, clamp(camS * (e.deltaY < 0 ? 1.12 : 0.89), 0.08, 6), 0, 0); }, { passive: false });
 let panning = null; vp.addEventListener('contextmenu', e => e.preventDefault());
 vp.addEventListener('pointerdown', e => { if (e.button === 2) panning = [e.clientX, e.clientY]; });
 vp.addEventListener('pointermove', e => { if (panning) { camPanX += e.clientX - panning[0]; camPanY += e.clientY - panning[1]; panning = [e.clientX, e.clientY]; } });
@@ -2068,12 +2082,13 @@ function drawWall(w, h) {
   for (let x = Math.floor(x0 / 70) * 70; x < x1; x += 70) { ctx.moveTo(x, -h); ctx.lineTo(x, floorY); }
   for (let y = floorY; y > -h; y -= 70) { ctx.moveTo(x0, y); ctx.lineTo(x1, y); }
   ctx.stroke();
+  for (let ty = Math.floor(-h / 70) * 70; ty < floorY; ty += 70) for (let tx = Math.floor(x0 / 70) * 70; tx < x1; tx += 70) { const hh = Math.sin(tx * 12.9898 + ty * 78.233) * 43758.5453; ctx.fillStyle = `rgba(255,255,255,${0.02 + 0.05 * (hh - Math.floor(hh))})`; ctx.fillRect(tx + 1, ty + 1, 68, 68); }
   const lg = ctx.createRadialGradient(x0 * 0.2 + x1 * 0.3, floorY * 0.2, 20, x0 * 0.2 + x1 * 0.3, floorY * 0.2, Math.max(w, h) * 0.9); lg.addColorStop(0, 'rgba(255,255,240,0.28)'); lg.addColorStop(1, 'rgba(60,40,40,0.10)'); ctx.fillStyle = lg; ctx.fillRect(x0, -h, x1 - x0, floorY + h);
 }
 $('btnSaveFav').onclick = () => { try { const o = {}; document.querySelectorAll('input[type=range]').forEach(e => { o[e.id] = e.value; }); localStorage.setItem('sbFav', JSON.stringify(o)); $('btnSaveFav').textContent = '⭐ Saved!'; setTimeout(() => { $('btnSaveFav').textContent = '⭐ Save favorite'; }, 1200); } catch (err) {} };
 $('btnLoadFav').onclick = () => { try { const o = JSON.parse(localStorage.getItem('sbFav') || 'null'); if (o) for (const k in o) { const el = $(k); if (el) { el.value = o[k]; el.dispatchEvent(new Event('input')); } } } catch (err) {} };
-const WEAR = ['Pants', 'Underwear', 'Pulled down', 'Bare'], UND = [{ n: 'White', c: '#f4f1ea' }, { n: 'Black', c: '#26262b' }, { n: 'Pink', c: '#f0a6c0' }, { n: 'Red', c: '#c0283c' }];
-$('btnUndress').onclick = () => { SFX.init(); wearMode = (wearMode + 1) % 4; const nb = wearMode >= 2; if (nb && !bare) { const p = orificePos(); dropBag(p.x, p.y); } else if (!nb) cutLog(); bare = nb; $('btnUndress').textContent = '👖 ' + WEAR[wearMode]; $('btnUndress').classList.toggle('on', bare); syncStatus(); };
+const WEAR = ['Pants', 'Bare'], UND = [{ n: 'White', c: '#f4f1ea' }, { n: 'Black', c: '#26262b' }, { n: 'Pink', c: '#f0a6c0' }, { n: 'Red', c: '#c0283c' }];
+$('btnUndress').onclick = () => { SFX.init(); wearMode = wearMode === 0 ? 1 : 0; const nb = wearMode === 1; if (nb && !bare) { const p = orificePos(); dropBag(p.x, p.y); } else if (!nb) cutLog(); bare = nb; $('btnUndress').textContent = '👖 ' + WEAR[wearMode]; $('btnUndress').classList.toggle('on', bare); syncStatus(); };
 $('btnUnd').onclick = () => { undI = (undI + 1) % UND.length; $('btnUnd').textContent = '🩲 Underwear: ' + UND[undI].n; };
 $('btnFEng').onclick = () => { SFX.mode = SFX.mode === 2 ? 1 : 2; $('btnFEng').textContent = '🔊 Fart engine: ' + (SFX.mode === 2 ? 'Simulated' : 'Classic'); };
 const TEXS = ['Smooth', 'Ridged', 'Lumpy'], BITS = ['None', 'Some', 'Lots'], GLS = ['Matte', 'Sheen', 'Wet'];
@@ -2090,7 +2105,7 @@ const _x1 = () => { userMode = 1 - userMode; SFX.mode = userMode; $('btnFartSnd'
 const _x2 = () => { SFX.init(); abE = 0; abOn = true; };
 const ptrs = new Map(); let pinchD = 0, pinchMx = 0, pinchMy = 0;
 vp.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size >= 2) { drag = false; orifDrag = false; const [a, b] = [...ptrs.values()]; pinchD = Math.hypot(a[0] - b[0], a[1] - b[1]); pinchMx = (a[0] + b[0]) / 2; pinchMy = (a[1] + b[1]) / 2; } });
-vp.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 2) { drag = false; orifDrag = false; const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if (pinchD > 0) zoomAt(mx, my, clamp(camS * d / pinchD, 0.7, 4), mx - pinchMx, my - pinchMy); pinchD = d; pinchMx = mx; pinchMy = my; } });
+vp.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 2) { drag = false; orifDrag = false; const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if (pinchD > 0) zoomAt(mx, my, clamp(camS * d / pinchD, 0.08, 6), mx - pinchMx, my - pinchMy); pinchD = d; pinchMx = mx; pinchMy = my; } });
 const endPtr = e => { ptrs.delete(e.pointerId); pinchD = 0; };
 window.addEventListener('pointerup', endPtr); window.addEventListener('pointercancel', endPtr);
 vp.addEventListener('dblclick', () => { camZT = 1; camPanX = 0; camPanY = 0; });
