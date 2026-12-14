@@ -235,7 +235,7 @@ const SFX = {
             s *= 1 - 0.5 * sp2 * (0.5 + 0.5 * Math.sin(FP.t * TP * (9 + sp2 * 14)));
             s *= 1 - 0.6 * sqy * (0.5 + 0.5 * Math.sin(FP.t * TP * (18 + sqy * 20)));
             s += nz * FP.expl * FP.bl * FP.a * 0.8;
-            if (Math.random() < (FP.wet * 0.5 + FP.wetB * 1.8) * FP.a * 0.0003) FP.bubs.push({ f: (80 + Math.random() * 300) * (1 - 0.35 * dp), p: 0, a: 0.25 + Math.random() * 0.5, d: 0 });
+            if (Math.random() < (FP.wet * 0.5 + FP.wetB * 1.8) * FP.a * 0.0003) FP.bubs.push({ f: (80 + Math.random() * 300) * (1 - 0.35 * dp), p: 0, a: 0.2 + Math.random() * 0.4, d: 0 });
             for (let k = FP.bubs.length - 1; k >= 0; k--) { const b = FP.bubs[k]; b.f *= 1.00035; b.p += b.f / sr * TP; b.d += 1 / sr; const env = Math.exp(-b.d * 38); if (env < 0.01) { FP.bubs.splice(k, 1); continue; } s += Math.sin(b.p) * b.a * env; }
             if (ppy > 0.02 && Math.random() < ppy * FP.a * 18 / sr) FP.gr.push({ f: 50 + Math.random() * 180, p: 0, d: 0, len: 0.05 + Math.random() * 0.1, a: 0.3 + Math.random() * 0.5 });
             for (let k = FP.gr.length - 1; k >= 0; k--) { const e = FP.gr[k]; e.d += 1 / sr; if (e.d > e.len * 3) { FP.gr.splice(k, 1); continue; } e.f *= 0.9997; e.p += e.f / sr * TP; s += (Math.sin(e.p) * 0.8 + FP.nl * 0.3) * e.a * Math.exp(-e.d / (e.len * 0.45)); }
@@ -274,12 +274,9 @@ const SFX = {
             PP.lpz += (nz - PP.lpz) * (0.012 + 0.006 * (1 - PP.size));
             let s = PP.lpz * PP.a * (1.4 + 1.2 * PP.size) * (0.6 + 0.4 * Math.sin(PP.t * TP * (2 + 6 * (1 - PP.size) + PP.sq * 18)));
             const rate = 3 + PP.a * 16 * (1 - PP.size * 0.5) + PP.sq * 26;
-            if (Math.random() < PP.a * rate / sr) PP.ev.push({ f: (PP.hard > 0.5 ? 100 + Math.random() * 150 : 50 + Math.random() * 250) * (1 - 0.4 * PP.size) * (1 + PP.pb * 0.6), p: 0, d: 0, len: (0.04 + Math.random() * 0.08) * (1 + PP.size * 1.2), a: (0.25 + Math.random() * 0.5) * (0.6 + 0.6 * PP.a) });
+            if (Math.random() < PP.a * rate / sr) PP.ev.push({ f: (PP.hard > 0.5 ? 100 + Math.random() * 150 : 50 + Math.random() * 250) * (1 - 0.45 * PP.size) * (1 + PP.pb * 0.5), p: 0, d: 0, len: (0.03 + Math.random() * 0.06) * (1 + PP.size), a: (0.2 + Math.random() * 0.45) * (0.6 + 0.6 * PP.a) });
             for (let k = PP.ev.length - 1; k >= 0; k--) { const e = PP.ev[k]; e.d += 1 / sr; if (e.d > e.len * 3) { PP.ev.splice(k, 1); continue; } e.f *= 0.9997; e.p += e.f / sr * TP; const env = Math.exp(-e.d / (e.len * 0.45)); s += (Math.sin(e.p) * 0.8 + nz * 0.35 * PP.wet) * e.a * env; }
-            if (PP.hard > 0.2) s += Math.sin(PP.t * TP * (180 + 100 * Math.sin(PP.t * 3.1))) * 0.09 * PP.hard * PP.a * (0.5 + 0.5 * Math.sin(PP.t * TP * 3.7));
-            if (PP.hard > 0.4) s += Math.sin(PP.t * TP * (90 + 50 * Math.sin(PP.t * 2.3))) * 0.05 * (PP.hard - 0.2) * PP.a * (0.4 + 0.6 * Math.sin(PP.t * TP * 2.9));
-            if (PP.hard > 0.6) s += Math.sin(PP.t * TP * (45 + 25 * Math.sin(PP.t * 1.7))) * 0.03 * (PP.hard - 0.5) * PP.a * (0.3 + 0.7 * Math.sin(PP.t * TP * 1.9));
-
+            if (PP.hard > 0.2) s += Math.sin(PP.t * TP * (210 + 90 * Math.sin(PP.t * 3.1))) * 0.07 * PP.hard * PP.a * (0.5 + 0.5 * Math.sin(PP.t * TP * 3.7));
             o[i] = Math.max(-1, Math.min(1, s));
           }
         };
@@ -522,25 +519,22 @@ const SFX = {
 };
 
 const POSES = [
-  { lbl: '\ud83e\uddd8 Pose: Stand', mode: 'biped', hipX: -12, hipY: -124, sp: 0.14, pelv: 0.05, ffX: 16, ffY: -12, bfX: -6, bfY: -14, emit: 0.35 },
-  { lbl: '\ud83d\ude47\u200d\u2640\ufe0f Pose: Lean Forward', mode: 'biped', hipX: -22, hipY: -120, sp: 0.85, pelv: 0.36, ffX: 14, ffY: -12, bfX: -6, bfY: -14, emit: 0.12 },
-  { lbl: '\ud83d\ude47 Pose: Bend Over', mode: 'biped', hipX: -30, hipY: -116, sp: 1.15, pelv: 0, ffX: 10, ffY: -12, bfX: -10, bfY: -14, emit: 0.05 },
-  { lbl: '\ud83c\udfcb\ufe0f Pose: Squat', mode: 'biped', hipX: -36, hipY: -84, sp: 0.30, pelv: -0.22, ffX: 24, ffY: -12, bfX: 0, bfY: -14, emit: 0.85 },
-  { lbl: '\ud83c\udfcb\ufe0f Pose: Wide Squat', mode: 'biped', hipX: -44, hipY: -78, sp: 0.12, pelv: -0.3, ffX: 42, ffY: -12, bfX: -22, bfY: -14, emit: 0.9 },
-  { lbl: '\ud83e\uddce\u200d\u2640\ufe0f Pose: Crouch', mode: 'biped', hipX: -48, hipY: -68, sp: 0.52, pelv: -0.34, ffX: 20, ffY: -12, bfX: -4, bfY: -14, emit: 1.05 },
-  { lbl: '\ud83e\uddce Pose: Deep Squat', mode: 'biped', hipX: -44, hipY: -58, sp: 0.35, pelv: -0.25, ffX: 34, ffY: -12, bfX: -6, bfY: -14, emit: 1.1 },
-  { lbl: '\ud83d\udc83 Pose: Arch', mode: 'biped', hipX: -16, hipY: -122, sp: -0.1, pelv: 0.3, ffX: 14, ffY: -12, bfX: -8, bfY: -14, emit: 0.2 },
-  { lbl: '\ud83d\udc83 Pose: Hip Pop', mode: 'biped', hipX: -8, hipY: -120, sp: 0.04, pelv: 0.2, ffX: 22, ffY: -12, bfX: -14, bfY: -14, emit: 0.28 },
-  { lbl: '\ud83d\ude47 Pose: Hunch', mode: 'biped', hipX: -26, hipY: -118, sp: 0.6, pelv: 0.15, ffX: 14, ffY: -12, bfX: -8, bfY: -14, emit: 0.2 },
-  { lbl: '\ud83d\udc3e Pose: All-Fours', mode: 'quad', hipX: -34, hipY: -78, sp: 1.48, pelv: 0.46, ffX: -28, ffY: -12, bfX: -42, bfY: -14, emit: 0.05 },
-  { lbl: '\ud83d\udecf Pose: Lie Back', mode: 'biped', hipX: -4, hipY: -64, sp: -1.5, pelv: 0.1, ffX: 38, ffY: -14, bfX: 30, bfY: -14, emit: 1.5 },
-  { lbl: '\ud83e\uddb5 Pose: Legs Up', mode: 'biped', hipX: -4, hipY: -66, sp: -1.5, pelv: 0.1, ffX: 6, ffY: -188, bfX: -2, bfY: -184, emit: 1.2 },
-  { lbl: '\ud83e\uddb5 Pose: Spread Eagle', mode: 'biped', hipX: -4, hipY: -66, sp: -1.5, pelv: 0.1, ffX: 6, ffY: -188, bfX: -2, bfY: -184, emit: 1.2 },
-  { lbl: '\ud83d\udecf Pose: On Back', mode: 'biped', hipX: -8, hipY: -62, sp: -1.4, pelv: 0.05, ffX: 42, ffY: -16, bfX: 34, bfY: -16, emit: 1.45 },
-  { lbl: '\ud83d\udebd Pose: Toilet', mode: 'toilet', hipX: -74, hipY: -116, sp: 0.16, pelv: -0.26, ffX: -12, ffY: -12, bfX: -28, bfY: -14, emit: 1.48 }
+  { lbl: '🧘 Pose: Stand', mode: 'biped', hipX: -12, hipY: -124, sp: 0.14, pelv: 0.05, ffX: 16, ffY: -12, bfX: -6, bfY: -14, emit: 0.35 },
+  { lbl: '🏋️ Pose: Squat', mode: 'biped', hipX: -36, hipY: -84, sp: 0.30, pelv: -0.22, ffX: 24, ffY: -12, bfX: 0, bfY: -14, emit: 0.85 },
+  { lbl: '🧎‍♀️ Pose: Crouch', mode: 'biped', hipX: -48, hipY: -68, sp: 0.52, pelv: -0.34, ffX: 20, ffY: -12, bfX: -4, bfY: -14, emit: 1.05 },
+  { lbl: '🙇‍♀️ Pose: Lean', mode: 'biped', hipX: -22, hipY: -120, sp: 0.85, pelv: 0.36, ffX: 14, ffY: -12, bfX: -6, bfY: -14, emit: 0.12 },
+  { lbl: '🐾 Pose: All-Fours', mode: 'quad', hipX: -34, hipY: -78, sp: 1.48, pelv: 0.46, ffX: -28, ffY: -12, bfX: -42, bfY: -14, emit: 0.05 },
+  { lbl: '💃 Pose: Arch', mode: 'biped', hipX: -16, hipY: -122, sp: -0.1, pelv: 0.3, ffX: 14, ffY: -12, bfX: -8, bfY: -14, emit: 0.2 },
+  { lbl: '💃 Pose: Hip Pop', mode: 'biped', hipX: -8, hipY: -120, sp: 0.04, pelv: 0.2, ffX: 22, ffY: -12, bfX: -14, bfY: -14, emit: 0.28 },
+  { lbl: '🙇 Pose: Bend Over', mode: 'biped', hipX: -30, hipY: -116, sp: 1.15, pelv: 0, ffX: 10, ffY: -12, bfX: -10, bfY: -14, emit: 0.05 },
+  { lbl: '🛏 Pose: Lie Back', mode: 'biped', hipX: -4, hipY: -64, sp: -1.5, pelv: 0.1, ffX: 38, ffY: -14, bfX: 30, bfY: -14, emit: 1.5 },
+  { lbl: '🦵 Pose: Legs Up', mode: 'biped', hipX: -4, hipY: -66, sp: -1.5, pelv: 0.1, ffX: 6, ffY: -188, bfX: -2, bfY: -184, emit: 1.2 },
+  { lbl: '🏋️ Pose: Wide Squat', mode: 'biped', hipX: -44, hipY: -78, sp: 0.12, pelv: -0.3, ffX: 42, ffY: -12, bfX: -22, bfY: -14, emit: 0.9 },
+  { lbl: '🧎 Pose: Deep Squat', mode: 'biped', hipX: -44, hipY: -58, sp: 0.35, pelv: -0.25, ffX: 34, ffY: -12, bfX: -6, bfY: -14, emit: 1.1 },
+  { lbl: '🙇 Pose: Hunch', mode: 'biped', hipX: -26, hipY: -118, sp: 0.6, pelv: 0.15, ffX: 14, ffY: -12, bfX: -8, bfY: -14, emit: 0.2 },
+  { lbl: '🚽 Pose: Toilet', mode: 'toilet', hipX: -74, hipY: -116, sp: 0.16, pelv: -0.26, ffX: -12, ffY: -12, bfX: -28, bfY: -14, emit: 1.48 }
 ];
 // Keep all poses including sensual ones
-
 const MOODS = ['😳 Mood: Shy', '😡 Mood: Tense', '😏 Mood: Relieved'];
 const OUTFITS = [
   { lbl: '👖 Leggings', t1: '#e2e8f0', b1: '#475569', b2: '#334155', str: 1.0, latex: false },
@@ -561,10 +555,7 @@ const ehV = () => +ehS.value / 100, gF = () => 1 + Math.pow(ehV(), 1.2) * 9.4, l
 const jigV = () => +jigS.value / 100, oriLocal = R => {
   const ph = 2.7, rr = R * 0.86;
   let x = Math.cos(ph) * rr, y = Math.sin(ph) * rr;
-  // Fix orifice direction for lying down poses
-  if (POSES[poseI] && POSES[poseI].sp < -0.5) {
-    x = -x; // Flip x to point the right way
-  }
+  if (POSES[poseI] && POSES[poseI].sp < -0.5) x = -x;
   return [x, y];
 };
 const getGasVol = () => 0.55 + (+fartVolS.value / 100) * 1.75;
@@ -871,7 +862,7 @@ function ik(ax, ay, tx, ty, L1, L2, bend = -1) {
 function getRig() { const r = getRigBase(), s = isOnToilet() ? 0 : swayX; return { ...r, hx: r.hx + s }; }
 function getRigBase() {
   const sz = +sizeS.value / 100, b = sp.bend, pObj = POSES[poseI], onToilet = pObj.mode === 'toilet', isQuad = pObj.mode === 'quad', lockDamp = isImmobilized() ? 0.35 : 1.0;
-  const sitRatio = Math.min(1, sp.lift / 85), hipR = (62 + sz * 48) * gF(), hyLift = (gF() - 1) * (62 + sz * 24) * 0.78;
+  const sitRatio = Math.min(1, sp.lift / 85), hipR = (62 + sz * 24) * gF(), hyLift = (gF() - 1) * (62 + sz * 24) * 0.78;
   const weightSink = (bare || sp.lift > 1 || onToilet || isQuad) ? 0 : Math.min(2.2, sagVisual) * 6.5 + sz * 5;
   const hx = clamp(onToilet ? (-74 + sp.gx * 0.5 + sp.holdX * 0.25 - b * 2 * lockDamp) : (cur.hipX + sp.gx + sp.holdX - sitRatio * 10 - sz * 6 - b * (isQuad ? 4 : 12) * (1 - sitRatio * 0.5) * lockDamp), -92, 12);
   const hy = clamp(onToilet ? (-83 - hipR * 0.52 + sp.gy * 0.4 + Math.min(8, sp.holdY * 0.25) + b * 2 * lockDamp) : (cur.hipY + sp.gy + sp.holdY + weightSink + b * (isQuad ? 4 : 14) * (1 - sitRatio * 0.6) * lockDamp - sp.lift - hyLift), -155 - hyLift, -64);
@@ -889,14 +880,7 @@ function getRigBase() {
 
 function orificePos() {
   if (isOnToilet() && hasToilet) return { x: anchorX - 78 * scale, y: floorY - 78 * scale };
-  const r = getRig(), hipR = (62 + (+sizeS.value / 100) * 48) * gF(), rot = pelvBase() + sp.bend * 0.14 + pelvOff;
-  let ox = oriLocal(hipR)[0], oy = oriLocal(hipR)[1];
-  // Fix orifice direction for lying down poses
-  const curPose = POSES[poseI];
-  if (curPose && curPose.sp < -0.5) {
-    // For lying down poses, flip the orifice to point the right way
-    ox = -ox;
-  }
+  const r = getRig(), hipR = (62 + (+sizeS.value / 100) * 24) * gF(), rot = pelvBase() + sp.bend * 0.14 + pelvOff, ox = oriLocal(hipR)[0], oy = oriLocal(hipR)[1];
   return { x: anchorX + (r.hx + ox * Math.cos(rot) - oy * Math.sin(rot)) * scale, y: Math.min(floorY - 8, floorY + (r.hy + ox * Math.sin(rot) + oy * Math.cos(rot)) * scale) };
 }
 
@@ -1490,7 +1474,7 @@ function drawCharacter(t, gas, poop, wet, shart, bloat) {
   const moodPitch = moodI === 2 ? (-0.12 - discomfort * 0.05) : moodI === 0 ? (0.06 + discomfort * 0.14) : (0.04 + strain * 0.1);
   const onToilet = isOnToilet(), isQuad = rig.isQuad;
   const spA = cur.sp + sp.bend * (poseI === 3 ? 0.16 : isQuad ? 0.08 : 0.22) + strain * 0.05 - rig.sitRatio * 0.08 + moodPitch * (isQuad ? 0.15 : 0.35) + crumbleV * 0.3 + Math.sin(t * 9) * crumbleV * 0.035 + Math.sin(t * 0.8 + 1) * 0.02 + (moodI === 2 ? -0.05 : moodI === 0 ? 0.07 : moodI === 1 ? -0.025 : 0);
-  const hx = rig.hx, hy = rig.hy + strain * (onToilet ? 0.8 : 2.5), torsoLen = 100 + sz * 6.5 + Math.sin(t * (1.6 + strain * 3)) * (1.6 + strain);
+  const hx = rig.hx, hy = rig.hy + strain * (onToilet ? 0.8 : 2.5), torsoLen = 96 + sz * 6 + Math.sin(t * (1.6 + strain * 3)) * (1.6 + strain);
   const sx = hx + Math.sin(spA) * torsoLen, sy = hy - Math.cos(spA) * torsoLen;
 
   const handReachX = isQuad ? sx + 8 : (onToilet || rig.sitRatio > 0.5) ? rig.fl.jx - 14 : hx + 16 + sz * 15 + sp.bend * 16;
@@ -1510,16 +1494,11 @@ function drawCharacter(t, gas, poop, wet, shart, bloat) {
   drawLimb(sx + 5, sy + 2, 9 + sz * 3.8, ba.jx, ba.jy, 7 + sz * 3.0, ba.ex, ba.ey, 5 + sz * 1.6, '#e8b396');
 
   ctx.save(); ctx.translate(hx, hy); ctx.rotate(spA);
-  const upperBack = -13 - sz * 5, chestW = 15 + sz * 7.5, bustOut = 36 + sz * 15, underBustX = 20 + sz * 9;
+  const upperBack = -13 - sz * 5, chestW = 13 + sz * 6.5, bustOut = 36 + sz * 15, underBustX = 20 + sz * 9;
   const peristalsis = (false && (gurgleT > 0.05 || strain > 0.15)) ? Math.sin(t * 7.5) * (3.5 + bloat * 4.5) : 0;
   const bv = 0.06, bellyFwd = 2 + sp.bb * 0.3, bellyDrop = 0;
 
-  const torsoGrad = ctx.createLinearGradient(-Math.min(hipR, 100) * 0.76, -torsoLen - 6, chestW, -torsoLen + 40);
-  torsoGrad.addColorStop(0, '#e8b396');
-  torsoGrad.addColorStop(0.3, '#f5cba7');
-  torsoGrad.addColorStop(0.7, '#f5cba7');
-  torsoGrad.addColorStop(1, '#e8b396');
-  ctx.fillStyle = torsoGrad; ctx.beginPath();
+  ctx.fillStyle = '#f5cba7'; ctx.beginPath();
   ctx.moveTo(-Math.min(hipR, 100) * 0.76, 16);
   ctx.bezierCurveTo(-14 - sz * 6, -24, upperBack - 1, -58, -9 - sz * 3, -torsoLen - 6);
   ctx.lineTo(chestW, -torsoLen - 6);
@@ -1745,7 +1724,7 @@ function stepExtrude(poop, gas, wet, shart, ox, oy, dir) {
   if (sgf > 0.2 && ++stepCnt >= Math.max(1, Math.round((10 - relPoop * 5 - force * 5.5) / ((0.72 + vScale * 0.35) * spdMult * sgf)))) {
     stepCnt = 0;
     const cw = shapeI === 1 ? Math.sin(activeLog.n.length * 0.75) * 7 : 0, sx = ox + Math.cos(pa) * rl * 0.65 - Math.sin(pa) * cw, sy = oy + Math.sin(pa) * rl * 0.65 + Math.cos(pa) * cw;
-    activeLog.n.splice(1, 0, { x: sx, y: sy, ox: sx - Math.cos(pa) * spd * (0.32 + force * 0.88), oy: sy - Math.sin(pa) * spd * (0.32 + force * 0.88), ...(q => ({ tr: q * (1 + (pStyle.tex === 2 ? (Math.random() - 0.5) * 0.3 : 0)), r: q * 0.7 }))(Math.min(maxR, th * (0.45 + 0.7 * Math.min(1, relPoop * 1.8) + Math.sin(activeLog.n.length * 0.9) * 0.05 + Math.random() * 0.08))) });
+    activeLog.n.splice(1, 0, { x: sx, y: sy, ox: sx - Math.cos(pa) * spd * (0.32 + force * 0.88), oy: sy - Math.sin(pa) * spd * (0.32 + force * 0.88), ...(q => ({ tr: q * (1 + (pStyle.tex === 2 ? (Math.random() - 0.5) * 0.4 : 0)), r: q * 0.6 }))(Math.min(maxR, th * (0.35 + 0.8 * Math.min(1, relPoop * 1.6) + Math.sin(activeLog.n.length * 0.9) * 0.08 + Math.random() * 0.1))) });
   }
 }
 
