@@ -558,7 +558,15 @@ const squirtV = () => Math.max(+squirtS.value / 100, clamp((0.25 - +forceS.value
 const tightV = () => +tightS.value / 100, clenchV = () => +clenchS.value / 100, toneK = () => 0.45 + (+toneS.value / 100) * 1.1;
 const sv = id => +$(id).value / 100, sbdV = () => sv('snSbd'), explV = () => sv('snExp'), deepV = () => sv('snDeep');
 const ehV = () => +ehS.value / 100, gF = () => 1 + Math.pow(ehV(), 1.2) * 9.4, legF = () => 1 + (gF() - 1) * 0.55;
-const jigV = () => +jigS.value / 100, oriLocal = R => { const ph = 2.7, rr = R * 0.86; return [Math.cos(ph) * rr, Math.sin(ph) * rr]; };
+const jigV = () => +jigS.value / 100, oriLocal = R => {
+  const ph = 2.7, rr = R * 0.86;
+  let x = Math.cos(ph) * rr, y = Math.sin(ph) * rr;
+  // Fix orifice direction for lying down poses
+  if (POSES[poseI] && POSES[poseI].sp < -0.5) {
+    x = -x; // Flip x to point the right way
+  }
+  return [x, y];
+};
 const getGasVol = () => 0.55 + (+fartVolS.value / 100) * 1.75;
 let bellyV = 0.6, bellyVel = 0, legAnk = [0, -12], crown = 0, reactMode = 0, reactKind = 'fan', reactT = 0, reactEl = 0, reactSlap = 0, fartArm = false, gapeV = 0, winkT = 0, peakP = 0, canalR = 0, canalD = 0, valsalva = 0, gasPeak = 0, poopWas = false, gasWas = false, wearMode = 0, undI = 0, sheenK = 0.14, shapeI = 0, goopLvl = 0, messK = 1, growMode = 0, flies = [], goops = [], buttX = 0, buttV = 0, prevSw = 0, prevPo = 0, autoZ = 1, holdP = 0, recentPoopT = 0, poopAbove = false, afterT = 0, cheekSp = 0, cheekSq = 0, cheekTSp = 0, cheekTSq = 0, pitchBend = 0, prevG = 0, prevP = 0, prevFg = 0, surfI = 0, bowlBub = false, bowlGasOn = true, camS = 1, camBX = 0, camBY = 0, camFX = 0, camFY = 0, camPanX = 0, camPanY = 0, orifDrag = false, stinkK = 1, stinkLvl = 1, hazeG = 0, hazeB = 0, hazeO = 0, userMode = 0, abE = 0, abOn = false, camTx = 0, camTy = 0, camZT = 1, camPreset = 0, armMode = 0, armF = null, armB = null, fistV = 0, fgS = 0, pgS = 0, swayX = 0, pelvOff = 0, breathT = 3, lastSt = 0, sgPh = 0, sgT = 0, strainAmt = 0, sprayPuffs = [], bowlGas = [], bubbles = [];
 const pushMult = () => clamp((0.4 + (+forceS.value / 100) * 1.2) * [0.82, 1.35, 1.0][moodI], 0.25, 2);
