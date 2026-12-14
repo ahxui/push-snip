@@ -665,11 +665,11 @@ function drawEventFace2(ev, t) {
   else if (m === 'pursed') { ctx.fillStyle = dark; ctx.ellipse(12.4, 5.8, 1.5, 1.9, 0, 0, T); ctx.fill(); }
   else if (m === 'grit' || m === 'snarl') { if (m === 'snarl') { ctx.beginPath(); ctx.moveTo(7, 3.6); ctx.quadraticCurveTo(10, 2.6, 14.6, 3.8); ctx.stroke(); ctx.beginPath(); } ctx.fillStyle = '#fff'; ctx.roundRect(7.8, 4.2, 6.4, 3.6, 1.2); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(9.9, 4.2); ctx.lineTo(9.9, 7.8); ctx.moveTo(12, 4.2); ctx.lineTo(12, 7.8); ctx.stroke(); }
   if (P.puff) { ctx.strokeStyle = 'rgba(59,35,22,0.5)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(8, 4.5, 6.2 + Math.sin(t * 5) * 0.5, -0.9, 1.5); ctx.stroke(); }
-  if ((t % 4.3) < 0.14 && P.e !== 'happy' && P.e !== 'calm' && P.e !== 'squeeze' && P.e !== 'swirl') { ctx.fillStyle = '#f5cba7'; ctx.fillRect(5.6, -4.6, 7.2, 4.4); ctx.strokeStyle = dark; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(6, -2.4); ctx.lineTo(12, -2.6); ctx.stroke(); }
-  if (P.glare) { ctx.fillStyle = '#f5cba7'; ctx.beginPath(); ctx.moveTo(5.4, -5.6); ctx.lineTo(12.6, -5.6); ctx.lineTo(12.6, -1.8); ctx.lineTo(5.4, -4.6); ctx.closePath(); ctx.fill(); ctx.strokeStyle = dark; ctx.lineWidth = 2.1; ctx.beginPath(); ctx.moveTo(5.6, -4.6); ctx.lineTo(12.4, -1.9); ctx.stroke(); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(5.4, P.b[0]); ctx.lineTo(12, P.b[1]); ctx.stroke(); }
+  if ((t % 4.3) < 0.14 && P.e !== 'happy' && P.e !== 'calm' && P.e !== 'squeeze' && P.e !== 'swirl') { ctx.fillStyle = '#f2c4a2'; ctx.fillRect(5.6, -4.6, 7.2, 4.4); ctx.strokeStyle = dark; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(6, -2.4); ctx.lineTo(12, -2.6); ctx.stroke(); }
+  if (P.glare) { ctx.fillStyle = '#f2c4a2'; ctx.beginPath(); ctx.moveTo(5.4, -5.6); ctx.lineTo(12.6, -5.6); ctx.lineTo(12.6, -1.8); ctx.lineTo(5.4, -4.6); ctx.closePath(); ctx.fill(); ctx.strokeStyle = dark; ctx.lineWidth = 2.1; ctx.beginPath(); ctx.moveTo(5.6, -4.6); ctx.lineTo(12.4, -1.9); ctx.stroke(); ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(5.4, P.b[0]); ctx.lineTo(12, P.b[1]); ctx.stroke(); }
   if (P.lash) { ctx.strokeStyle = dark; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(11.8, -2.6); ctx.lineTo(13.6, -4); ctx.moveTo(10.6, -3.4); ctx.lineTo(12, -5.2); ctx.moveTo(9.2, -3.9); ctx.lineTo(10, -5.6); ctx.stroke(); }
   if (P.lips && !['bite', 'parted', 'kiss', 'tongue', 'grin', 'open', 'o'].includes(P.m)) { ctx.strokeStyle = 'rgba(200,70,95,0.55)'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(8.2, 5.8); ctx.quadraticCurveTo(11, 6.8, 13.8, 5.4); ctx.stroke(); }
-  if (P.lid) { ctx.fillStyle = '#f5cba7'; ctx.fillRect(5.8, -5.2, 7, 2.3); ctx.strokeStyle = dark; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(5.9, -2.9); ctx.lineTo(12.2, -2.9); ctx.stroke(); }
+  if (P.lid) { ctx.fillStyle = '#f2c4a2'; ctx.fillRect(5.8, -5.2, 7, 2.3); ctx.strokeStyle = dark; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(5.9, -2.9); ctx.lineTo(12.2, -2.9); ctx.stroke(); }
   if (false) { ctx.strokeStyle = 'rgba(220,38,38,0.85)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(7, -11.4); ctx.lineTo(8.6, -9.6); ctx.lineTo(10.4, -11.4); ctx.stroke(); }
   if (P.sw) { ctx.fillStyle = 'rgba(125,211,252,0.9)'; ctx.beginPath(); ctx.arc(1.5, -6 + ((t * 15) % 10), 1.5, 0, T); ctx.fill(); }
   if (P.tear) { ctx.fillStyle = 'rgba(125,211,252,0.9)'; ctx.beginPath(); ctx.arc(10.2, 0 + ((t * 9) % 9), 1.4, 0, T); ctx.fill(); } ctx.restore();
@@ -1384,7 +1384,7 @@ function faceExtras(t, strain, disc) {
   const ph = t % 4.6, blink = ph < 0.16 ? Math.sin(ph / 0.16 * Math.PI) : 0;
   const lid = Math.max(blink, 0.12 + sens * 0.4);
   const ly = -4.2 + 0.2 + lid * 4;
-  ctx.fillStyle = '#f5cba7'; ctx.fillRect(5.4, -4.2, 7.4, 0.2 + lid * 4);
+  ctx.fillStyle = '#f2c4a2'; ctx.fillRect(5.4, -4.2, 7.4, 0.2 + lid * 4);
   ctx.strokeStyle = '#3b2316'; ctx.lineCap = 'round'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(5.6, ly); ctx.lineTo(12, ly - 0.3); ctx.stroke();
   ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(11.6, ly - 0.3); ctx.lineTo(13.4, ly - 1.8); ctx.moveTo(10.6, ly - 0.2); ctx.lineTo(12.2, ly - 2.2); ctx.moveTo(9.4, ly - 0.1); ctx.lineTo(10.6, ly - 2); ctx.stroke();
@@ -1490,15 +1490,15 @@ function drawCharacter(t, gas, poop, wet, shart, bloat) {
   const ba = ik(sx + 5, sy + 2, handReachX + (isQuad ? 10 : -6), handReachY - 2, 44 + sz * 5, 42 + sz * 4, armBend);
 
   const hipR = (62 + szRaw * 48) * gF(), kneeR = (46 + sz * 30) * (1 + (gF() - 1) * 0.7), calfR = (20 + sz * 11) * (1 + (gF() - 1) * 0.4), qk = Math.sin(t * 38) * (gas * 0.035 + poop * 0.025) * (1 + undV()) * (0.6 + 1.4 * jigV()) + buttX, hs = Math.sin(t * 1.3) * 2.5 + sp.gx * 0.3;
-  drawLimb(hx + 7, hy - 3, hipR * 0.91, rig.bl.jx, rig.bl.jy, kneeR * 0.92, rig.bl.ex, rig.bl.ey, calfR * 0.95, bare ? '#e8b396' : out.b2, wearMode === 0 && out.latex);
-  drawLimb(sx + 5, sy + 2, 9 + sz * 3.8, ba.jx, ba.jy, 7 + sz * 3.0, ba.ex, ba.ey, 5 + sz * 1.6, '#e8b396');
+  drawLimb(hx + 7, hy - 3, hipR * 0.91, rig.bl.jx, rig.bl.jy, kneeR * 0.92, rig.bl.ex, rig.bl.ey, calfR * 0.95, bare ? '#d9a88d' : out.b2, wearMode === 0 && out.latex);
+  drawLimb(sx + 5, sy + 2, 9 + sz * 3.8, ba.jx, ba.jy, 7 + sz * 3.0, ba.ex, ba.ey, 5 + sz * 1.6, '#d9a88d');
 
   ctx.save(); ctx.translate(hx, hy); ctx.rotate(spA);
   const upperBack = -13 - sz * 5, chestW = 13 + sz * 6.5, bustOut = 36 + sz * 15, underBustX = 20 + sz * 9;
   const peristalsis = (false && (gurgleT > 0.05 || strain > 0.15)) ? Math.sin(t * 7.5) * (3.5 + bloat * 4.5) : 0;
   const bv = 0.06, bellyFwd = 2 + sp.bb * 0.3, bellyDrop = 0;
 
-  ctx.fillStyle = '#f5cba7'; ctx.beginPath();
+  ctx.fillStyle = '#f2c4a2'; ctx.beginPath();
   ctx.moveTo(-Math.min(hipR, 100) * 0.76, 16);
   ctx.bezierCurveTo(-14 - sz * 6, -24, upperBack - 1, -58, -9 - sz * 3, -torsoLen - 6);
   ctx.lineTo(chestW, -torsoLen - 6);
@@ -1506,6 +1506,14 @@ function drawCharacter(t, gas, poop, wet, shart, bloat) {
   ctx.bezierCurveTo(14 + bellyFwd * 0.4, -46, 16 + bellyFwd * 0.5, -28, 20 + bellyFwd * 0.6, -8);
   ctx.bezierCurveTo(24 + bellyFwd * 0.6, 8, 14, 24, 2, 25 + sz * 6); ctx.lineTo(-6, 24 + sz * 6);
   ctx.closePath(); ctx.fill();
+
+  // Add nipples for more realistic female anatomy
+  ctx.fillStyle = '#c56b7a';
+  const nipSize = 2.2 + sz * 0.8;
+  const nipOffsetX = 14 + sz * 5, nipOffsetY = -50 + sz * 3;
+  ctx.beginPath(); ctx.ellipse(nipOffsetX, nipOffsetY, nipSize, nipSize * 0.7, 0, 0, 6.3); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-nipOffsetX, nipOffsetY, nipSize, nipSize * 0.7, 0, 0, 6.3); ctx.fill();
+  ctx.fillStyle = '#f2c4a2';
 
   {
     ctx.save(); ctx.clip(); const tg = ctx.createLinearGradient(-20, 0, 40, 0); tg.addColorStop(0, 'rgba(70,30,30,0.18)'); tg.addColorStop(0.45, 'rgba(70,30,30,0)'); tg.addColorStop(0.85, `rgba(255,255,255,${sheenK})`); tg.addColorStop(1, 'rgba(70,30,30,0.06)'); ctx.fillStyle = tg; ctx.fillRect(-30, -130, 90, 200); ctx.restore();
@@ -1535,7 +1543,7 @@ function drawCharacter(t, gas, poop, wet, shart, bloat) {
     ctx.beginPath(); ctx.moveTo(22 + sz * 7, -torsoLen + 8); ctx.quadraticCurveTo(bustOut - 3, -torsoLen + 24, underBustX - 3, -torsoLen + 36); ctx.stroke();
   }
 
-  ctx.fillStyle = '#f5cba7'; ctx.beginPath(); ctx.roundRect(-3.5 - sz * 1.5, -torsoLen - 25, 12.5 + sz * 3, 20, 5); ctx.fill();
+  ctx.fillStyle = '#f2c4a2'; ctx.beginPath(); ctx.roundRect(-3.5 - sz * 1.5, -torsoLen - 25, 12.5 + sz * 3, 20, 5); ctx.fill();
   ctx.save(); ctx.translate(4, -torsoLen - 39);
   ctx.rotate(-spA * (isQuad ? 0.92 : 0.82) + moodPitch + Math.sin(t * 0.7) * 0.03);
   ctx.beginPath(); ctx.arc(0, 0, 16.5 + sz * 0.8, 0, Math.PI * 2); ctx.fill();
@@ -1550,7 +1558,7 @@ function drawCharacter(t, gas, poop, wet, shart, bloat) {
   const rot = pelvBase() + sp.bend * 0.14 + pelvOff, slip = bare ? 0 : Math.min(34, 12 + em * 8.5 * out.str + wetSoak * 4 + sz * 4);
   if (!bare) { legAnk = [rig.fl.ex, rig.fl.ey]; drawPantsSag(hx, hy, hipR, rig.fl.jx, rig.fl.jy, slip, em, stain, wetSoak, out.b1, rot, wearMode === 0 && out.latex); }
   
-  drawLimb(hx, hy, hipR * (1 + qk), rig.fl.jx, rig.fl.jy, kneeR, rig.fl.ex, rig.fl.ey, calfR, bare ? '#f5cba7' : out.b1, wearMode === 0 && out.latex);
+  drawLimb(hx, hy, hipR * (1 + qk), rig.fl.jx, rig.fl.jy, kneeR, rig.fl.ex, rig.fl.ey, calfR, bare ? '#f2c4a2' : out.b1, wearMode === 0 && out.latex);
   ctx.save(); const hg = ctx.createRadialGradient(hx - hipR * 0.25, hy - hipR * 0.15, 2, hx - hipR * 0.25, hy - hipR * 0.15, hipR * 0.55); hg.addColorStop(0, `rgba(255,255,255,${out.latex && !bare ? 0.26 : 0.17})`); hg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(hx, hy, hipR * 0.98, 0, 6.3); ctx.fill(); if (bare) { const fg = ctx.createRadialGradient(hx - hipR * 0.1, hy + hipR * 0.1, 2, hx - hipR * 0.1, hy + hipR * 0.1, hipR * 0.6); fg.addColorStop(0, `rgba(244,114,182,${0.1 + strain * 0.18})`); fg.addColorStop(1, 'rgba(244,114,182,0)'); ctx.fillStyle = fg; ctx.fill(); } ctx.restore();
   ctx.save(); ctx.strokeStyle = 'rgba(100,50,45,0.16)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(hx, hy, hipR * 0.8, 1.95, 2.65); ctx.stroke(); ctx.restore();
   { const e0 = ehV(); ctx.save(); ctx.fillStyle = 'rgba(120,60,50,0.12)'; for (const [dx, dy, r] of [[-0.78, -0.42, 3.6], [-0.56, -0.6, 3.2]]) { ctx.beginPath(); ctx.arc(hx + dx * hipR, hy + dy * hipR, r * (1 + e0), 0, 6.3); ctx.fill(); }
@@ -1561,7 +1569,7 @@ function drawCharacter(t, gas, poop, wet, shart, bloat) {
     if (orificeResidue > 0.25) { const [sxo, syo] = oriLocal(hipR); ctx.lineCap = 'round'; for (let k = 0; k < 3; k++) { ctx.strokeStyle = `rgba(78,42,16,${0.5 * orificeResidue})`; ctx.lineWidth = 2.6 - k * 0.4; ctx.beginPath(); ctx.moveTo(sxo + (k - 1) * 5, syo + 3); ctx.quadraticCurveTo(sxo + (k - 1) * 6 + 5, syo + 14 + k * 4, sxo + 6 + k * 5, syo + 26 + k * 14 * orificeResidue); ctx.stroke(); ctx.strokeStyle = `rgba(255,255,255,${0.12 * orificeResidue})`; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(sxo + (k - 1) * 5 - 1, syo + 4); ctx.lineTo(sxo + 5 + k * 5, syo + 22 + k * 12 * orificeResidue); ctx.stroke(); } }
     drawOrificeBack(oriLocal(hipR)[0], oriLocal(hipR)[1], poop, gas, wet, shart, orificeResidue, peekAmount, gasHold, t);
   } else if (!bare) {
-    ctx.fillStyle = '#f5cba7'; ctx.beginPath();
+    ctx.fillStyle = '#f2c4a2'; ctx.beginPath();
     ctx.moveTo(-hipR * 0.99, 6); ctx.arc(0, 0, hipR + 0.5, Math.PI * 0.94, Math.PI * 2.04);
     ctx.quadraticCurveTo(10, -hipR * 0.36 + slip, -hipR * 0.94, -4 + slip * 0.95); ctx.closePath(); ctx.fill();
   }
@@ -1573,7 +1581,7 @@ function drawCharacter(t, gas, poop, wet, shart, bloat) {
       ctx.fillStyle = isB ? '#334155' : '#1e293b'; ctx.beginPath(); ctx.roundRect(sx0 - 14, sy0 - 3, 50, 14, [4, 9, 6, 3]); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(sx0 - 13, sy0 + 8, 48, 2.2);
     }
   }
-  drawLimb(sx, sy, 9.5 + sz * 4.0, fa.jx, fa.jy, 7 + sz * 3.2, fa.ex, fa.ey, 5 + sz * 1.8, '#f5cba7');
+  drawLimb(sx, sy, 9.5 + sz * 4.0, fa.jx, fa.jy, 7 + sz * 3.2, fa.ex, fa.ey, 5 + sz * 1.8, '#f2c4a2');
   ctx.restore();
   return orificePos();
 }
