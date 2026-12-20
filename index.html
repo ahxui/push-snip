@@ -112,6 +112,7 @@ input[type=range]{height:11px !important}
     <div class="u"><div class="lbl"><span>💩 Poop Volume</span><span id="capOut">100%</span></div><input type="range" id="capSlider" min="0" max="100" value="100" style="background:#d97706"></div>
     <div class="u"><div class="lbl"><span>💨 Fart Volume</span><span id="fartVolOut">65%</span></div><input type="range" id="fartVolSlider" min="0" max="100" value="65" style="background:#bef264"></div>
     <div class="u"><div class="lbl"><span>⚡ Squirt</span><span id="squirtOut">0%</span></div><input type="range" id="squirtSlider" min="0" max="100" value="0" style="background:#fca5a5"></div>
+    <div class="u"><div class="lbl"><span>💦 Blast Power</span><span id="blastOut">70%</span></div><input type="range" id="blastSlider" min="0" max="100" value="70" style="background:#fb7185"></div>
     <div class="u"><div class="lbl"><span>🌊 Undulate</span><span id="undOut">0%</span></div><input type="range" id="undSlider" min="0" max="100" value="0" style="background:#c4b5fd"></div>
     <div class="u"><div class="lbl"><span>🔒 Tightness</span><span id="tightOut">40%</span></div><input type="range" id="tightSlider" min="0" max="100" value="40" style="background:#fdba74"></div>
     <div class="u"><div class="lbl"><span>✊ Clench</span><span id="clenchOut">0%</span></div><input type="range" id="clenchSlider" min="0" max="100" value="0" style="background:#fb7185"></div>
@@ -130,6 +131,7 @@ input[type=range]{height:11px !important}
     <button class="btn warm" id="btnPinch">✂️ Pinch Segment</button>
     <button class="btn flush" id="btnReset">🚿 Flush & Clear</button>
     <button class="btn" id="btnWipe">🧻 Wipe / Change</button>
+    <button class="btn flush" id="btnBlast" style="background:#fecdd3;border-color:#e11d48;color:#881337">💦 Blast!</button>
     
   </div>
 </div>
@@ -518,6 +520,86 @@ const SFX = {
     filt.frequency.setValueAtTime(540, now); filt.frequency.exponentialRampToValueAtTime(165, now + dur * 0.72); filt.frequency.exponentialRampToValueAtTime(350, now + dur);
     const g = this.ctx.createGain(); g.gain.setValueAtTime(0.4, now); g.gain.exponentialRampToValueAtTime(0.004, now + dur);
     src.connect(filt); filt.connect(g); g.connect(this.comp); src.start(now);
+  },
+  fartBurst(power = 0.7, wet = 0.4, opts = {}) {
+    this.init(); if (!this.ok || this.ctx.state !== 'running') return;
+    const c = this.ctx, now = c.currentTime, R = Math.random;
+    const D = opts.dur || (0.3 + power * 0.8 + R() * 0.4);
+    const deep = opts.deep ?? 0.3;
+    const f0 = (38 + power * 46) * (0.85 + R() * 0.3) * (1 - deep * 0.25);
+    const o = c.createOscillator(), og = c.createGain(), sh = c.createWaveShaper();
+    const cv = new Float32Array(256); for (let i = 0; i < 256; i++) cv[i] = Math.tanh((i / 128 - 1) * 3.6); sh.curve = cv;
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(f0 * 1.35, now); o.frequency.exponentialRampToValueAtTime(Math.max(20, f0), now + 0.06); o.frequency.linearRampToValueAtTime(Math.max(18, f0 * (0.7 + R() * 0.2)), now + D);
+    const lfo = c.createOscillator(), lg = c.createGain(), lfo2 = c.createOscillator(), lg2 = c.createGain();
+    lfo.type = 'square'; lfo.frequency.value = 14 + R() * 22 + power * 12; lg.gain.value = 0.16 + power * 0.3; lfo.connect(lg); lg.connect(og.gain);
+    lfo2.type = 'sine'; lfo2.frequency.value = 5 + R() * 9; lg2.gain.value = f0 * (0.12 + R() * 0.2); lfo2.connect(lg2); lg2.connect(o.frequency);
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 150 + power * 220 + R() * 90; bp.Q.value = 1.6;
+    const len = Math.floor(c.sampleRate * (D + 0.3)), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = R() * 2 - 1;
+    const ns = c.createBufferSource(); ns.buffer = buf;
+    const nf = c.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 420 + wet * 500 + R() * 260; nf.Q.value = 1.1;
+    const ng = c.createGain(); ng.gain.value = 0.05 + wet * 0.22;
+    og.gain.setValueAtTime(0.0001, now); og.gain.linearRampToValueAtTime(0.5 + power * 0.5, now + 0.035);
+    og.gain.setTargetAtTime(0.0001, now + D * 0.62, D * 0.16);
+    const spN = 2 + Math.floor(R() * 3);
+    for (let k = 0; k < spN; k++) { const t0 = now + D * (0.6 + 0.35 * k / spN) + R() * 0.05; og.gain.setValueAtTime(0.22 + R() * 0.3, t0); og.gain.setTargetAtTime(0.0001, t0 + 0.03, 0.025); }
+    o.connect(sh); sh.connect(bp); bp.connect(og); ns.connect(nf); nf.connect(ng); ng.connect(og); og.connect(this.comp);
+    const sub = c.createOscillator(), sg = c.createGain();
+    sub.type = 'sine'; sub.frequency.setValueAtTime(58, now); sub.frequency.exponentialRampToValueAtTime(30, now + D);
+    sg.gain.setValueAtTime(0.0001, now); sg.gain.linearRampToValueAtTime(0.16 + power * 0.2, now + 0.03); sg.gain.exponentialRampToValueAtTime(0.001, now + D * 1.05);
+    sub.connect(sg); sg.connect(this.comp);
+    o.start(now); lfo.start(now); lfo2.start(now); ns.start(now); sub.start(now);
+    const tEnd = now + D + 0.35; o.stop(tEnd); lfo.stop(tEnd); lfo2.stop(tEnd); ns.stop(tEnd); sub.stop(tEnd + 0.05);
+  },
+  blastSFX(power = 0.7) {
+    this.init(); if (!this.ok || this.ctx.state !== 'running') return;
+    const c = this.ctx, now = c.currentTime, R = Math.random, D = 0.5 + power * 0.9;
+    const o = c.createOscillator(), og = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(120 + power * 60, now); o.frequency.exponentialRampToValueAtTime(38, now + 0.22);
+    og.gain.setValueAtTime(0.32 + power * 0.3, now); og.gain.exponentialRampToValueAtTime(0.002, now + 0.3);
+    o.connect(og); og.connect(this.comp); o.start(now); o.stop(now + 0.32);
+    const len = Math.floor(c.sampleRate * (D + 0.4)), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (R() * 2 - 1) * Math.pow(1 - i / len, 0.55);
+    const src = c.createBufferSource(); src.buffer = buf;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.8;
+    bp.frequency.setValueAtTime(3400, now); bp.frequency.exponentialRampToValueAtTime(900, now + D);
+    const hg = c.createGain(); hg.gain.setValueAtTime(0.001, now); hg.gain.linearRampToValueAtTime(0.2 + power * 0.25, now + 0.05); hg.gain.exponentialRampToValueAtTime(0.003, now + D);
+    const sLfo = c.createOscillator(), sLg = c.createGain(); sLfo.type = 'square'; sLfo.frequency.value = 11 + power * 14; sLg.gain.value = 0.09; sLfo.connect(sLg); sLg.connect(hg.gain);
+    src.connect(bp); bp.connect(hg); hg.connect(this.comp);
+    src.start(now); sLfo.start(now); src.stop(now + D + 0.1); sLfo.stop(now + D + 0.1);
+    this.fartBurst(Math.min(1, 0.5 + power * 0.5), 0.7, { dur: D * 0.8, deep: 0.4 });
+    const splats = 4 + Math.floor(power * 5);
+    for (let k = 0; k < splats; k++) setTimeout(() => { if (!this.ok) return; this.splash(0.5 + R() * 0.5, R() < 0.5, R() < 0.3); if (R() < 0.4) this.plop(0.4 + R() * 0.5); }, 120 + R() * D * 900);
+  },
+  slipTick(s = 0.4) {
+    if (!this.ok || this.ctx.state !== 'running') return;
+    const c = this.ctx, now = c.currentTime, R = Math.random, dur = 0.05 + R() * 0.09;
+    const len = Math.floor(c.sampleRate * dur), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (R() * 2 - 1) * Math.sin(Math.PI * i / len);
+    const src = c.createBufferSource(); src.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 150 + R() * 220; f.Q.value = 2.6;
+    const g = c.createGain(); g.gain.value = 0.1 + s * 0.22;
+    src.connect(f); f.connect(g); g.connect(this.comp); src.start(now);
+    const o = c.createOscillator(), og = c.createGain(); o.type = 'triangle';
+    o.frequency.setValueAtTime(90 + R() * 70, now); o.frequency.exponentialRampToValueAtTime(45, now + dur);
+    og.gain.setValueAtTime(0.06 + s * 0.1, now); og.gain.exponentialRampToValueAtTime(0.002, now + dur + 0.03);
+    o.connect(og); og.connect(this.comp); o.start(now); o.stop(now + dur + 0.05);
+  },
+  drip() {
+    if (!this.ok || this.ctx.state !== 'running') return;
+    const c = this.ctx, now = c.currentTime, o = c.createOscillator(), g = c.createGain(), f0 = 700 + Math.random() * 900;
+    o.type = 'sine'; o.frequency.setValueAtTime(f0, now); o.frequency.exponentialRampToValueAtTime(f0 * 0.35, now + 0.09);
+    g.gain.setValueAtTime(0.035, now); g.gain.exponentialRampToValueAtTime(0.002, now + 0.1);
+    o.connect(g); g.connect(this.comp); o.start(now); o.stop(now + 0.12);
+  },
+  creak() {
+    if (!this.ok || this.ctx.state !== 'running') return;
+    const c = this.ctx, now = c.currentTime, dur = 0.3 + Math.random() * 0.25, len = Math.floor(c.sampleRate * dur), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len) * (0.5 + 0.5 * Math.sin(i * 0.11));
+    const s = c.createBufferSource(); s.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 240 + Math.random() * 160; f.Q.value = 5;
+    const g = c.createGain(); g.gain.value = 0.035;
+    s.connect(f); f.connect(g); g.connect(this.comp); s.start(now);
   }
 };
 
@@ -550,7 +632,7 @@ let poseI = 0, moodI = 0, exprVar = 0, exprTimer = 0, outI = 0, bare = false, im
 let cur = { ...POSES[0] }, gurgleT = 0, shake = 0, bagMass = 0, sagVisual = 0, stain = 0, wetSoak = 0, orificeResidue = 0, toiletFill = 0, flushAnim = 0, peekAmount = 0, gasHold = 0, stinkHaze = 0, bowlSmear = 0;
 const sp = { gx: 0, gvx: 0, gy: 0, gvy: 0, bb: 0, bv: 0, holdX: 0, holdY: 0, lift: 0, bend: 0, bagJig: 0, patT: 0 };
 let crumbleV = 0, bagPos = null, squeezing = false, sqT = 0, stainC = null, pulseHi = false, pulseNow = 0, fartOn = true, fartT = 0, fartJit = 0;
-const forceS = $('forceSlider'), fartVolS = $('fartVolSlider'), squirtS = $('squirtSlider'), undS = $('undSlider'), tightS = $('tightSlider'), clenchS = $('clenchSlider'), volS = $('volSlider'), toneS = $('toneSlider'), jigS = $('jigSlider'), ehS = $('ehSlider');
+const forceS = $('forceSlider'), fartVolS = $('fartVolSlider'), squirtS = $('squirtSlider'), blastS = $('blastSlider'), undS = $('undSlider'), tightS = $('tightSlider'), clenchS = $('clenchSlider'), volS = $('volSlider'), toneS = $('toneSlider'), jigS = $('jigSlider'), ehS = $('ehSlider');
 const squirtV = () => Math.max(+squirtS.value / 100, clamp((0.25 - +forceS.value / 100) / 0.25, 0, 1)), undV = () => +undS.value / 100;
 const tightV = () => +tightS.value / 100, clenchV = () => +clenchS.value / 100, toneK = () => 0.45 + (+toneS.value / 100) * 1.1;
 const sv = id => +$(id).value / 100, sbdV = () => sv('snSbd'), explV = () => sv('snExp'), deepV = () => sv('snDeep');
@@ -591,12 +673,14 @@ function paintStainSoft(cx, cy, rad, sev, wetV, latex) {
   ctx.restore();
 }
 function paintStain(cx, cy, rad, sev, wetV, latex) {
-  const A = latex ? 0.7 : 1;
+  const A = latex ? 0.7 : 1, ageK = clamp(sev * 1.4, 0, 1), crust = sev > 0.5 && wetV < 0.35;
   const blob = (s, k) => { ctx.beginPath(); for (let i = 0; i <= 28; i++) { const a = i / 28 * 6.2832, r = rad * s * (1 + 0.22 * Math.sin(a * 3 + k) + 0.12 * Math.sin(a * 5 + k * 2.3) + 0.07 * Math.sin(a * 9 + k * 1.7)), x = cx + Math.cos(a) * r * 1.15, y = cy + Math.sin(a) * r * 0.9; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.closePath(); };
-  blob(1, 1.3); ctx.fillStyle = `rgba(110,72,34,${0.3 * sev * A})`; ctx.fill();
-  blob(0.74, 4.1); ctx.fillStyle = `rgba(82,48,20,${0.5 * sev * A})`; ctx.fill();
-  blob(0.46, 2.2); ctx.fillStyle = `rgba(52,28,10,${0.82 * sev * A})`; ctx.fill();
+  if (crust) { ctx.strokeStyle = `rgba(52,30,10,${0.5 * sev * A})`; ctx.lineWidth = 1.6; blob(1.02, 1.3); ctx.stroke(); }
+  blob(1, 1.3); ctx.fillStyle = `rgba(110,72,34,${(0.3 - (crust ? 0.08 : 0)) * sev * A})`; ctx.fill();
+  blob(0.74, 4.1); ctx.fillStyle = crust ? `rgba(64,38,16,${0.55 * sev * A})` : `rgba(82,48,20,${0.5 * sev * A})`; ctx.fill();
+  blob(0.46, 2.2); ctx.fillStyle = wetV > 0.3 ? `rgba(52,28,10,${0.82 * sev * A})` : `rgba(70,42,18,${0.7 * sev * A})`; ctx.fill();
   if (wetV > 0.25) { blob(0.2, 5.5); ctx.fillStyle = `rgba(255,255,255,${0.14 * wetV})`; ctx.fill(); }
+  if (crust) { ctx.fillStyle = `rgba(140,110,64,${0.16 * ageK})`; blob(0.3, 7.7); ctx.fill(); }
 }
 function drawStains(hx, hy, hipR, out) {
   if (!stainC) return;
@@ -1739,6 +1823,65 @@ function stepExtrude(poop, gas, wet, shart, ox, oy, dir) {
   }
 }
 
+let blastT = 0, blastDur = 0, blastPow = 0.7;
+function fireBlast() {
+  if (blastT > 0) return;
+  const p = orificePos();
+  blastPow = clamp(+blastS.value / 100, 0.15, 1);
+  blastDur = 0.45 + blastPow * 0.85;
+  blastT = blastDur;
+  const cI = getCons();
+  SFX.blastSFX(blastPow);
+  shake = Math.max(shake, 6 + blastPow * 10);
+  hazeB = Math.min(1, hazeB + blastPow * 0.6); stinkHaze = Math.min(1, stinkHaze + blastPow * 0.5);
+  if (bare) {
+    orificeResidue = Math.min(1, orificeResidue + blastPow * 0.35);
+    const inBowl = isOnToilet() && hasToilet;
+    if (inBowl) toiletFill = Math.min(1, toiletFill + 0.25);
+    else { bowlSmear = 0; }
+    const n = Math.floor(24 + blastPow * 60);
+    for (let i = 0; i < n; i++) {
+      if (drops.length > 340) drops.shift();
+      const dirA = Math.PI - cur.emit, a = dirA + (Math.random() - 0.5) * (0.5 + blastPow * 0.7);
+      const s = (9 + Math.random() * 17) * (0.55 + blastPow) * (0.7 + Math.random() * 0.6);
+      drops.push({ x: p.x, y: p.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1.5, r: 2 + Math.random() * 4.6 * (0.6 + blastPow), c: cI.splatCol });
+    }
+    for (let i = 0; i < Math.floor(blastPow * 8); i++) {
+      if (lumps.length > 70) lumps.shift();
+      const dirA = Math.PI - cur.emit, a = dirA + (Math.random() - 0.5) * 0.6;
+      const s = 6 + Math.random() * 10 * blastPow;
+      lumps.push({ x: p.x, y: p.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, r: 3 + Math.random() * 4, rot: Math.random() * 6.3, vrot: (Math.random() - 0.5) * 0.5, c: cI.color, hit: false, inBowl: inBowl, age: 0, a: 1 });
+    }
+    for (let i = 0; i < 6; i++) sprayPuffs.push({ x: p.x, y: p.y, vx: Math.cos(Math.PI - cur.emit) * (3 + Math.random() * 4), vy: (Math.random() - 0.5) * 3, r: 6 + Math.random() * 8, a: 0.6 });
+  } else {
+    bagMass = Math.min(getMaxMass(), bagMass + blastPow * 0.7 * getMaxMass());
+    wetSoak = Math.min(1, wetSoak + blastPow * 0.75); stain = Math.min(1, stain + blastPow * 0.7);
+    sp.bagJig = 1; sagVisual = Math.max(sagVisual, bagMass * 0.6);
+    for (let i = 0; i < 18 + blastPow * 22; i++) {
+      if (drops.length > 340) drops.shift();
+      drops.push({ x: p.x + (Math.random() - 0.5) * 30, y: Math.min(floorY - 4, p.y + 20), vx: (Math.random() - 0.5) * (5 + blastPow * 9), vy: 1 + Math.random() * 3.5, r: 2.4 + Math.random() * 4.4, c: cI.splatCol });
+    }
+  }
+  burstGas(0.85, +wetS.value / 100, +shartS.value / 100, getPitchNorm(), p.x, p.y, cur.emit, 10 + Math.floor(blastPow * 14));
+}
+function stepBlast(dt, ox, oy) {
+  if (blastT <= 0) return;
+  blastT -= dt;
+  const k = blastT / blastDur, cI = getCons();
+  shake = Math.max(shake, 2 + k * 5 * blastPow);
+  if (bare && Math.random() < 0.7) {
+    if (drops.length > 340) drops.shift();
+    const dirA = Math.PI - cur.emit, a = dirA + (Math.random() - 0.5) * (0.4 + blastPow * 0.5 * k);
+    const s = (7 + Math.random() * 13) * (0.4 + k * blastPow);
+    drops.push({ x: ox, y: oy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1, r: 1.8 + Math.random() * 3.6, c: cI.splatCol });
+  }
+  if (!bare && Math.random() < 0.5) {
+    wetSoak = Math.min(1, wetSoak + 0.004); stain = Math.min(1, stain + 0.003); bagMass = Math.min(getMaxMass(), bagMass + 0.01);
+    if (Math.random() < 0.4 && drops.length < 340) drops.push({ x: ox + (Math.random() - 0.5) * 24, y: Math.min(floorY - 4, oy + 22), vx: (Math.random() - 0.5) * 4, vy: 2 + Math.random() * 3, r: 2 + Math.random() * 3, c: cI.splatCol });
+  }
+  if (Math.random() < 0.2) spawnFume(ox, oy, 0.8);
+}
+
 function explodePoop(k) {
   holdP = 0; shake = Math.max(shake, 5 + k * 9); SFX.blast(1); SFX.mud(k); SFX.plop(0.5 + k * 0.5); hazeB = Math.min(1, hazeB + k * 0.5); stinkHaze = Math.min(1, stinkHaze + k * 0.4);
   const p = orificePos(), cI = getCons();
@@ -1855,7 +1998,10 @@ function loop(now) {
     if (pa2 && !poopAbove && holdP > 0.12) explodePoop(holdP);
     poopAbove = pa2; }
   { const gv = +gasS.value / 100, pv = +poopS.value / 100, vg = (gv - prevG) / Math.max(dt, 0.008), vp2 = (pv - prevP) / Math.max(dt, 0.008); prevG = gv; prevP = pv; const tgt = clamp((Math.abs(vg) > Math.abs(vp2) ? vg : vp2) * 0.12, -0.45, 0.45); pitchBend += (tgt - pitchBend) * Math.min(1, dt * 14); }
-  SFX.update(gas, poop * (poop > POOP_TH ? 0.75 + 0.25 * pulseNow : 1), wet, shart, tens, t, bare, bloat, isOnToilet() && hasToilet, spdNorm); if (SFX.mode === 1) SFX.gross(gas, shart, poop, wet); { const dgs = fgS - prevFg; prevFg = fgS; if (dgs > 0.06 - explV() * 0.03 && fgS > 0.55 - explV() * 0.2) SFX.blast(fgS * (0.5 + explV())); }
+  SFX.update(gas, poop * (poop > POOP_TH ? 0.75 + 0.25 * pulseNow : 1), wet, shart, tens, t, bare, bloat, isOnToilet() && hasToilet, spdNorm); if (SFX.mode === 1) SFX.gross(gas, shart, poop, wet); { const dgs = fgS - prevFg; prevFg = fgS; if (dgs > 0.06 - explV() * 0.03 && fgS > 0.55 - explV() * 0.2) { SFX.blast(fgS * (0.5 + explV())); if (fgS > 0.75) SFX.fartBurst(clamp(fgS, 0.3, 1), Math.max(shart, 0.25), { deep: deepV() }); } }
+  if (poop > POOP_TH && strainAmt > 0.55 && Math.random() < dt * 2.2 * (bare ? 1 : 0.4)) SFX.slipTick(clamp(strainAmt * 0.7, 0.1, 0.9));
+  if (!bare && (bagMass > 0.8 || wetSoak > 0.6) && Math.random() < dt * 1.6) SFX.creak();
+  if ((bodyDrips.length > 0 || wetSoak > 0.7) && Math.random() < dt * 1.2) SFX.drip();
   sagVisual = bare ? 0 : sagVisual + (bagMass - sagVisual) * Math.min(1, dt * 1.4);
   sp.bend += (Math.min(1, gas * 0.28 + Math.pow(poop, 0.85) * 0.8) - sp.bend) * Math.min(1, dt * 5);
   swayX = Math.sin(t * 0.8) * (moodI === 0 ? 2 : 4) + (moodI === 0 ? Math.sin(t * 31) * 0.6 : 0); sheenK = 0.13 + sp.bend * 0.16 + ehV() * 0.12; pelvOff = Math.sin(t * (1.6 + undV() * 1.6)) * (0.03 + sp.bend * 0.05) * (1 + undV() * 2) * (moodI === 2 ? 2 : 1);
@@ -1888,10 +2034,25 @@ function loop(now) {
 
   for (let i = puddles.length - 1; i >= 0; i--) {
     const p = puddles[i]; p.age += dt;
+    if (p.age < 2.2) { p.rx += dt * 14 * (1 - p.age / 2.2); p.ry += dt * 4 * (1 - p.age / 2.2); }
+    for (let j = puddles.length - 1; j > i; j--) {
+      const q = puddles[j];
+      if (q.c === p.c && Math.hypot(q.x - p.x, q.y - p.y) < (p.rx + q.rx) * 0.6) {
+        const tw = p.rx * p.rx + q.rx * q.rx; p.x = (p.x * p.rx * p.rx + q.x * q.rx * q.rx) / tw * 1; p.y = (p.y * p.rx * p.rx + q.y * q.rx * q.rx) / tw; p.rx = Math.sqrt(tw) * 1.04; p.ry = Math.max(p.ry, q.ry) * 1.06; p.age = Math.min(p.age, q.age); puddles.splice(j, 1);
+      }
+    }
     const fa = (40 - SURFS[surfI].ab * 12) * messK; if (p.age > fa) p.a = Math.max(0, 1 - (p.age - fa) / 4);
-    if (p.a <= 0.01) { puddles.splice(i, 1); continue; }
+    if (p.a <= 0.01) {
+      if (p.rx > 7 && Math.random() < 0.75) { p.a = 0.22; p.age = -14; p.ring = true; puddles.push(p); }
+      else puddles.splice(i, 1); continue;
+    }
     if (Math.random() < 0.03) spawnFume(p.x, p.y, 0.35);
-    ctx.save(); ctx.globalAlpha = p.a * (1 - SURFS[surfI].ab * 0.3); ctx.fillStyle = p.c || '#653a14'; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = 'rgba(40,20,8,0.35)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.beginPath(); ctx.ellipse(p.x - p.rx * 0.25, p.y - p.ry * 0.2, p.rx * 0.35, p.ry * 0.3, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.globalAlpha = p.a * (1 - SURFS[surfI].ab * 0.3);
+    if (p.ring) { ctx.strokeStyle = 'rgba(74,48,20,0.4)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.rx * 0.94, p.ry * 0.9, 0, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = 'rgba(96,64,30,0.18)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2); ctx.fill(); }
+    else {
+      ctx.fillStyle = p.c || '#653a14'; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = 'rgba(40,20,8,0.35)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.beginPath(); ctx.ellipse(p.x - p.rx * 0.25, p.y - p.ry * 0.2, p.rx * 0.35, p.ry * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
   }
 
   const tb = getToiletBounds(), vScale = getVolScale();
@@ -1956,6 +2117,7 @@ function loop(now) {
   const emitPos = drawCharacter(t, gas, poop, wet, shart, bloat);
   if (gas > 0.02) burstGas(gas, wet, shart, tens, emitPos.x, emitPos.y, cur.emit);
   stepExtrude(poop, gas, wet, shart, emitPos.x, emitPos.y, cur.emit);
+  stepBlast(dt, emitPos.x, emitPos.y);
 
   if (bare && !isOnToilet() && orificeResidue > 0.3 && Math.random() < orificeResidue * 0.045 && bodyDrips.length < 40) {
     bodyDrips.push({ x: emitPos.x + (Math.random() - 0.5) * 6, y: emitPos.y + 4, vy: 0.6 + Math.random() * 0.8, r: 2.2 + Math.random() * 1.6, c: getCons().splatCol });
@@ -2093,8 +2255,37 @@ function drawWall(w, h) {
   for (let ty = Math.floor(-h / 70) * 70; ty < floorY; ty += 70) for (let tx = Math.floor(x0 / 70) * 70; tx < x1; tx += 70) { const hh = Math.sin(tx * 12.9898 + ty * 78.233) * 43758.5453; ctx.fillStyle = `rgba(255,255,255,${0.02 + 0.05 * (hh - Math.floor(hh))})`; ctx.fillRect(tx + 1, ty + 1, 68, 68); }
   const lg = ctx.createRadialGradient(x0 * 0.2 + x1 * 0.3, floorY * 0.2, 20, x0 * 0.2 + x1 * 0.3, floorY * 0.2, Math.max(w, h) * 0.9); lg.addColorStop(0, 'rgba(255,255,240,0.28)'); lg.addColorStop(1, 'rgba(60,40,40,0.10)'); ctx.fillStyle = lg; ctx.fillRect(x0, -h, x1 - x0, floorY + h);
 }
-$('btnSaveFav').onclick = () => { try { const o = {}; document.querySelectorAll('input[type=range]').forEach(e => { o[e.id] = e.value; }); localStorage.setItem('sbFav', JSON.stringify(o)); $('btnSaveFav').textContent = '⭐ Saved!'; setTimeout(() => { $('btnSaveFav').textContent = '⭐ Save favorite'; }, 1200); } catch (err) {} };
-$('btnLoadFav').onclick = () => { try { const o = JSON.parse(localStorage.getItem('sbFav') || 'null'); if (o) for (const k in o) { const el = $(k); if (el) { el.value = o[k]; el.dispatchEvent(new Event('input')); } } } catch (err) {} };
+const sbUrl = (window.SUPABASE_URL || (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_SUPABASE_URL) || '').replace(/\/$/, '');
+const sbKey = window.SUPABASE_ANON_KEY || (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_SUPABASE_ANON_KEY) || '';
+let sbReady = null;
+async function sbSave(stateObj) {
+  try { localStorage.setItem('sbFav', JSON.stringify(stateObj)); } catch (err) {}
+  if (!sbUrl || !sbKey) return 'local';
+  try {
+    if (!sbReady) {
+      const mod = await import(/* @vite-ignore */ `https://esm.sh/@supabase/supabase-js@2`);
+      sbReady = mod.createClient(sbUrl, sbKey);
+    }
+    const { error } = await sbReady.from('sandbox_settings').upsert({ id: 1, state: stateObj, updated_at: new Date().toISOString() }, { onConflict: 'id' });
+    if (error) throw error;
+    return 'cloud';
+  } catch (err) { return 'local'; }
+}
+async function sbLoad() {
+  try { const l = JSON.parse(localStorage.getItem('sbFav') || 'null'); if (l) return l; } catch (err) {}
+  if (!sbUrl || !sbKey) return null;
+  try {
+    if (!sbReady) {
+      const mod = await import(/* @vite-ignore */ `https://esm.sh/@supabase/supabase-js@2`);
+      sbReady = mod.createClient(sbUrl, sbKey);
+    }
+    const { data, error } = await sbReady.from('sandbox_settings').select('state').eq('id', 1).maybeSingle();
+    if (error) throw error;
+    return data && data.state ? data.state : null;
+  } catch (err) { return null; }
+}
+$('btnSaveFav').onclick = () => { const o = {}; document.querySelectorAll('input[type=range]').forEach(e => { o[e.id] = e.value; }); sbSave(o).then(() => { $('btnSaveFav').textContent = '⭐ Saved!'; setTimeout(() => { $('btnSaveFav').textContent = '⭐ Save favorite'; }, 1200); }); };
+$('btnLoadFav').onclick = () => { sbLoad().then(o => { if (o) for (const k in o) { const el = $(k); if (el) { el.value = o[k]; el.dispatchEvent(new Event('input')); } } }); };
 const WEAR = ['Pants', 'Bare'], UND = [{ n: 'White', c: '#f4f1ea' }, { n: 'Black', c: '#26262b' }, { n: 'Pink', c: '#f0a6c0' }, { n: 'Red', c: '#c0283c' }];
 $('btnUndress').onclick = () => { SFX.init(); wearMode = wearMode === 0 ? 1 : 0; const nb = wearMode === 1; if (nb && !bare) { const p = orificePos(); dropBag(p.x, p.y); } else if (!nb) cutLog(); bare = nb; $('btnUndress').textContent = '👖 ' + WEAR[wearMode]; $('btnUndress').classList.toggle('on', bare); syncStatus(); };
 $('btnUnd').onclick = () => { undI = (undI + 1) % UND.length; $('btnUnd').textContent = '🩲 Underwear: ' + UND[undI].n; };
@@ -2120,11 +2311,12 @@ vp.addEventListener('dblclick', () => { camZT = 1; camPanX = 0; camPanY = 0; });
 
 
 $('btnPinch').onclick = () => { cutLog(); SFX.blip(135, 38, 0.14, 0.24); };
-$('btnWipe').onclick = () => { SFX.init(); SFX.hiss(0.25, 2200); bodyDrips = []; if (bare) orificeResidue = 0; else stain = wetSoak = bagMass = sagVisual = 0; };
+$('btnBlast').onclick = () => { SFX.init(); fireBlast(); };
+$('btnWipe').onclick = () => { SFX.init(); SFX.hiss(0.25, 2200); bodyDrips = []; if (bare) orificeResidue = Math.max(0, orificeResidue - 0.45); else { stain = Math.max(0, stain - 0.45); wetSoak = Math.max(0, wetSoak - 0.45); } };
 const _x0 = () => { SFX.init(); SFX.hiss(0.9, 3800); stinkHaze = 0; hazeG = 0; hazeB = 0; hazeO = 0; fumes = []; bowlGas = []; for (let i = 0; i < 14; i++) sprayPuffs.push({ x: anchorX - 60 * scale + (Math.random() - 0.5) * 80, y: floorY - 120 * scale + Math.random() * 60, vx: (Math.random() - 0.5) * 2.5, vy: -0.6 - Math.random(), r: 8 + Math.random() * 10, a: 0.5 }); };
 $('btnReset').onclick = () => { if (hasToilet) SFX.flush(); else SFX.blip(180, 50, 0.28); flushAnim = hasToilet ? 1.0 : 0; gasS.value = poopS.value = 0; $('gasOut').textContent = $('poopOut').textContent = '0%'; clouds = []; drops = []; lumps = []; logs = []; activeLog = null; puddles = []; ripples = []; fumes = []; bodyDrips = []; stinkHaze = 0; hazeG = 0; hazeB = 0; hazeO = 0; bowlGas = []; bubbles = []; flies = []; goops = []; bagMass = sagVisual = stain = wetSoak = orificeResidue = peekAmount = gasHold = toiletFill = stinkHaze = bowlSmear = sp.holdX = sp.holdY = sp.bend = 0; syncStatus(); };
 
-try { if (localStorage.getItem('sbFav')) $('btnLoadFav').onclick(); } catch (err) {}
+try { sbLoad().then(o => { if (o) $('btnLoadFav').onclick(); }); } catch (err) {}
 resize(); syncStatus(); requestAnimationFrame(loop);
 </script>
 </body>
